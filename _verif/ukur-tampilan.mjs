@@ -1,9 +1,11 @@
 // Ukur tampilan portofolio: luber horizontal, teks kecil, kontras, permukaan putih.
 // Jalankan: node _verif/ukur-tampilan.mjs  (server produksi harus hidup di PORT_APP)
+// Situs hidup: BASE=https://portofolio-yosea.vercel.app node _verif/ukur-tampilan.mjs
 import puppeteer from "puppeteer-core";
 import { mkdirSync } from "node:fs";
 
 const PORT = process.env.PORT_APP ?? "3311";
+const ASAL = process.env.BASE ?? `http://127.0.0.1:${PORT}`;
 const CHROME = "C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe";
 const lebar = [390, 768, 1024, 1440];
 const tema = ["terang", "gelap"];
@@ -140,7 +142,7 @@ console.log("tema   lebar | luberDoc keluar luberElem teks<12 kontras putih akse
 for (const t of tema) {
   for (const w of lebar) {
     await page.setViewport({ width: w, height: 900, deviceScaleFactor: 1 });
-    await page.goto(`http://127.0.0.1:${PORT}/`, { waitUntil: "load" });
+    await page.goto(`${ASAL}/`, { waitUntil: "load" });
     await page.evaluate((temaPilih) => {
       document.documentElement.classList.toggle("dark", temaPilih === "gelap");
     }, t);
