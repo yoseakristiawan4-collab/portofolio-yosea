@@ -32,7 +32,7 @@ export default function Kepala() {
           </span>
         </a>
 
-        <nav aria-label="Bagian halaman" className="hidden items-center gap-8 md:flex">
+        <nav aria-label="Bagian halaman" className="hidden items-center gap-7 md:flex lg:gap-8">
           {menu.map((m) => (
             <a
               key={m.id}
@@ -42,7 +42,6 @@ export default function Kepala() {
               {m.teks}
             </a>
           ))}
-          <span className="h-5 w-px bg-line" aria-hidden />
           <SelingTema />
         </nav>
 

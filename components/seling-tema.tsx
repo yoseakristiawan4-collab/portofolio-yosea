@@ -32,10 +32,19 @@ export default function SelingTema() {
     <button
       type="button"
       onClick={ganti}
-      className="tautan-garis inline-flex min-h-11 cursor-pointer items-center font-mono text-label text-ink"
+      className="inline-flex min-h-11 cursor-pointer items-center gap-2.5 rounded-[2px] px-3 font-mono text-label text-ink shadow-[inset_0_0_0_1px_var(--line-kuat)] transition-colors duration-200 hover:bg-tint"
       aria-label={tema === "gelap" ? "Pakai tampilan terang" : "Pakai tampilan gelap"}
     >
-      <span className="tautan-garis">{tema === "gelap" ? "Terang" : "Gelap"}</span>
+      {/* titik menunjukkan tema yang aktif, jadi labelnya tidak perlu dua kata */}
+      <span
+        aria-hidden
+        className={`h-2.5 w-2.5 rounded-full ${
+          tema === "gelap"
+            ? "bg-navy-soft shadow-[inset_0_0_0_1px_var(--line-kuat)]"
+            : "bg-navy shadow-[inset_0_0_0_1px_var(--line-kuat)]"
+        }`}
+      />
+      {tema === "gelap" ? "Terang" : "Gelap"}
     </button>
   );
 }

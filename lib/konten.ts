@@ -12,6 +12,8 @@ export const identitas = {
     "Saya membangun aplikasi web penuh: basis data di sisi server, lalu antarmuka yang saya uji sendiri lewat peramban. Satu di antaranya sudah berjalan di produksi.",
 };
 
+export type Taraf = "Dipakai tiap hari" | "Sering" | "Pernah";
+
 export type Karya = {
   kode: string;
   nama: string;
@@ -24,6 +26,8 @@ export type Karya = {
   tautan?: { teks: string; href: string }[];
   /* tangkapan layar asli, dipotret lewat peramban pada ukuran 1440x900 */
   gambar?: { src: string; alt: string };
+  /* alamat yang benar-benar dibuka orang, dipakai di bar bingkai peramban */
+  alamat?: string;
 };
 
 export const karya: Karya[] = [
@@ -38,11 +42,12 @@ export const karya: Karya[] = [
     tumpukan: ["Next.js 16", "TypeScript", "Tailwind", "Prisma", "PostgreSQL", "Supabase"],
     bukti: [
       { label: "Rute nyata", nilai: "37 dari 42 layar" },
-      { label: "Uji otomatis", nilai: "1858 lulus, 0 gagal" },
+      { label: "Uji otomatis", nilai: "1.858 lulus · 0 gagal" },
       { label: "Migrasi basis data", nilai: "12 terkunci" },
-      { label: "Baris per kueri", nilai: "220 turun ke 25" },
+      { label: "Baris per kueri", nilai: "220 → 25" },
     ],
     tautan: [{ teks: "Lihat aplikasi", href: "https://bk-telsa.vercel.app" }],
+    alamat: "bk-telsa.vercel.app",
     gambar: {
       src: "/karya/bk-telsa.png",
       alt: "Layar masuk BK Telsa di produksi, dengan alamat sekolah dan NPSN di sisi kiri",
@@ -83,14 +88,14 @@ export const karya: Karya[] = [
   },
 ];
 
-export const keahlian = [
+export const keahlian: { gugus: string; isi: { nama: string; taraf: Taraf }[] }[] = [
   {
     gugus: "Antarmuka",
     isi: [
       { nama: "React dan Next.js App Router", taraf: "Dipakai tiap hari" },
       { nama: "TypeScript", taraf: "Dipakai tiap hari" },
       { nama: "Tailwind CSS dan token desain", taraf: "Dipakai tiap hari" },
-      { nama: "CSS 3D dan gerak yang terukur", taraf: "Sering" },
+      { nama: "Animasi halus dengan reduced motion", taraf: "Sering" },
     ],
   },
   {

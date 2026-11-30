@@ -1,78 +1,120 @@
 import Image from "next/image";
 import Kepala from "@/components/kepala";
 import Kontak from "@/components/kontak";
-import { identitas, karya, keahlian, langkah } from "@/lib/konten";
+import { identitas, karya, keahlian, langkah, type Taraf } from "@/lib/konten";
+
+/* taraf diterjemahkan jadi tiga segmen bar, bukan kata yang diulang di tiap baris */
+const segmen: Record<Taraf, number> = {
+  "Dipakai tiap hari": 3,
+  Sering: 2,
+  Pernah: 1,
+};
+
+function Meter({ taraf }: { taraf: Taraf }) {
+  const terisi = segmen[taraf];
+  return (
+    <span className="meter" role="img" aria-label={taraf}>
+      {[3, 2, 1].map((n) => (
+        <i key={n} className={n <= terisi ? "terisi" : undefined} />
+      ))}
+    </span>
+  );
+}
 
 export default function Rumah() {
+  const unggulan = karya[0];
+
   return (
     <>
       <Kepala />
       <main id="atas" className="flex-1">
-        {/* ── Sampul: teks rata kiri, adegan 3D di kolom kanan ── */}
+        {/* ── Sampul: kiri janji, kanan indeks karya, bawah aplikasi yang hidup ── */}
         <section className="sampul bg-paper">
-          <div className="wadah grid items-center gap-6 lg:grid-cols-12 lg:gap-0">
-            <div className="min-w-0 lg:col-span-6">
-              <p className="eyebrow m-0">Portofolio {identitas.tahun}</p>
-              <h1 className="mt-4 text-display font-display text-ink lg:mt-6">{identitas.nama}</h1>
-              <p className="mt-5 max-w-xl text-lead text-muted lg:mt-7">
-                {identitas.ringkas} Saat ini kelas {identitas.kelas} di {identitas.sekolah}.
-              </p>
-              <div className="mt-6 flex flex-wrap items-center gap-4 lg:mt-10">
-                <a href="#karya" className="btn btn-utama">
-                  Lihat karya
-                  <span aria-hidden>&rarr;</span>
-                </a>
-                <a href="#kontak" className="btn btn-garis">
-                  Kirim pesan
-                </a>
+          <div className="wadah">
+            <div className="grid items-start gap-y-8 lg:grid-cols-12 lg:gap-0 lg:gap-y-0">
+              <div className="min-w-0 lg:col-span-7">
+                <p className="eyebrow m-0">
+                  {identitas.nama} &middot; {identitas.kelas}
+                </p>
+                {/* tanda hubung tak-putus: di 390px kata ulang ini terbelah jadi
+                    "benar-" / "benar", yang terlihat seperti salah cetak */}
+                <h1 className="mt-4 text-display font-display text-ink lg:mt-5">
+                  Aplikasi sekolah yang benar&#8209;benar dipakai
+                </h1>
+                <p className="mt-5 max-w-lg text-lead text-muted lg:mt-6">{identitas.ringkas}</p>
+
+                <div className="mt-7 flex flex-wrap items-center gap-4 lg:mt-8">
+                  <a href="#karya" className="btn btn-utama">
+                    Lihat karya
+                    <span aria-hidden>&rarr;</span>
+                  </a>
+                  <a href="#kontak" className="btn btn-garis">
+                    Kirim pesan
+                  </a>
+                </div>
               </div>
-              <dl className="m-0 mt-6 grid grid-cols-3 gap-x-4 sm:flex sm:flex-wrap sm:gap-x-12 lg:mt-12">
-                {[
-                  { k: "Proyek", v: "3 aplikasi" },
-                  { k: "Status", v: "Aktif mencari proyek" },
-                  { k: "Dipakai sekolah", v: "BK Telsa" },
-                ].map((m) => (
-                  <div key={m.k} className="min-w-0">
-                    <dt className="text-label text-faint">{m.k}</dt>
-                    <dd className="m-0 mt-1 text-caption font-medium text-ink">{m.v}</dd>
-                  </div>
-                ))}
-              </dl>
+
+              <div className="min-w-0 lg:col-span-4 lg:col-start-9 lg:pt-1">
+                <p className="eyebrow m-0">Tiga yang saya bangun</p>
+                <ol className="indeks-sampul mt-4">
+                  {karya.map((k) => (
+                    <li key={k.kode} className="indeks-baris">
+                      <a href={`#karya-${k.kode}`} className="indeks-tautan">
+                        <span className="indeks-kode angka">{k.kode}</span>
+                        <span className="indeks-nama">{k.nama}</span>
+                        <span className="indeks-meta">
+                          {k.tahun} &middot; {k.status}
+                        </span>
+                      </a>
+                    </li>
+                  ))}
+                </ol>
+              </div>
             </div>
 
-            <div className="adegan lg:col-span-6 lg:col-start-7">
-              <div className="adegan-dalam">
-                <span className="cincin cincin-1" aria-hidden />
-                <span className="cincin cincin-2" aria-hidden />
-                <span className="cincin cincin-3" aria-hidden />
-                <span className="cincin cincin-4" aria-hidden />
-                <span className="kertas kertas-1" aria-hidden>
-                  <i />
-                  <i />
-                  <i />
-                </span>
-                <span className="kertas kertas-2" aria-hidden>
-                  <i />
-                  <i />
-                  <i />
-                </span>
-                <span className="tile-yk ubin-inisial">{identitas.inisial}</span>
-              </div>
-            </div>
+            {unggulan.gambar && unggulan.alamat && (
+              <figure className="m-0 mt-8 lg:mt-16">
+                <div className="peramban">
+                  <div className="peramban-bar">
+                    <span className="peramban-dot" aria-hidden />
+                    <span className="peramban-dot" aria-hidden />
+                    <span className="peramban-dot" aria-hidden />
+                    <span className="peramban-alamat">{unggulan.alamat}</span>
+                  </div>
+                  <div className="peramban-layar">
+                    <Image
+                      src={unggulan.gambar.src}
+                      alt={unggulan.gambar.alt}
+                      width={1440}
+                      height={900}
+                      sizes="(min-width: 1280px) 1120px, 92vw"
+                      quality={90}
+                      priority
+                      className="block h-full w-full"
+                    />
+                  </div>
+                </div>
+                <figcaption className="mt-4 font-mono text-label leading-relaxed text-faint">
+                  {unggulan.nama} &mdash; {unggulan.status.toLowerCase()} di Vercel, basis data{" "}
+                  {unggulan.tumpukan[unggulan.tumpukan.length - 1]}
+                </figcaption>
+              </figure>
+            )}
           </div>
         </section>
 
-        {/* ── Tentang ── */}
+        {/* ── Cara bekerja: dua blok berdampingan dipisah satu garis ── */}
         <section className="bagian bg-surface">
-          <div className="wadah grid gap-16 lg:grid-cols-12 lg:gap-0">
-            <div className="min-w-0 lg:col-span-5">
-              <h2 className="text-sub">Cara saya bekerja</h2>
-              <p className="mt-6 max-w-md text-body text-muted">
+          <div className="wadah">
+            <div className="grid gap-6 lg:grid-cols-12 lg:gap-0">
+              <h2 className="text-sub min-w-0 lg:col-span-5">Cara saya bekerja</h2>
+              <p className="m-0 max-w-md text-body text-muted lg:col-span-6 lg:col-start-7 lg:pt-3">
                 Saya mulai dari data: tabel apa yang harus ada, dan siapa yang boleh membacanya.
                 Layar saya kerjakan setelah struktur itu jelas.
               </p>
             </div>
-            <ul className="m-0 grid list-none gap-8 p-0 lg:col-span-6 lg:col-start-7">
+
+            <div className="mt-12 grid gap-10 lg:grid-cols-2 lg:gap-0 lg:mt-14">
               {[
                 {
                   j: "01",
@@ -85,31 +127,35 @@ export default function Rumah() {
                   u: "Saringan baca saya pasang di sisi server, sehingga menebak nomor identitas lewat URL tidak menambah yang bisa dilihat.",
                 },
               ].map((b) => (
-                <li key={b.j} className="flex gap-6">
-                  <span className="font-mono text-label text-faint">{b.j}</span>
+                <div key={b.j} className="aturan flex gap-6 lg:px-14 lg:first:pl-0 lg:last:pr-0">
+                  <span className="angka font-mono text-label text-faint">{b.j}</span>
                   <div className="min-w-0">
                     <h3 className="text-title">{b.t}</h3>
-                    <p className="mt-2 text-body text-muted">{b.u}</p>
+                    <p className="mt-3 max-w-md text-body text-muted">{b.u}</p>
                   </div>
-                </li>
+                </div>
               ))}
-            </ul>
+            </div>
           </div>
         </section>
 
         {/* ── Karya: indeks editorial, satu baris per proyek ─────── */}
         <section id="karya" className="bagian scroll-mt-24 bg-paper">
           <div className="wadah">
-            <div className="flex flex-wrap items-end justify-between gap-6">
-              <h2 className="text-sub">Karya</h2>
-              <p className="m-0 max-w-sm text-body text-muted">
+            <div className="grid gap-6 lg:grid-cols-12 lg:gap-0">
+              <h2 className="text-sub min-w-0 lg:col-span-5">Karya</h2>
+              <p className="m-0 max-w-sm text-body text-muted lg:col-span-6 lg:col-start-7 lg:pt-3">
                 Tiga proyek yang saya kerjakan dari rancangan sampai berjalan.
               </p>
             </div>
 
-            <ol className="m-0 mt-16 list-none p-0">
+            <ol className="m-0 mt-10 list-none p-0 lg:mt-12">
               {karya.map((k) => (
-                <li key={k.kode} className="baris-karya">
+                <li
+                  key={k.kode}
+                  id={`karya-${k.kode}`}
+                  className="baris-karya scroll-mt-28"
+                >
                   <div className="grid gap-10 lg:grid-cols-12 lg:gap-12">
                     <div className={`min-w-0 ${k.gambar ? "lg:col-span-7" : "lg:col-span-12"}`}>
                       <p className="eyebrow m-0 flex items-center gap-4">
@@ -120,14 +166,14 @@ export default function Rumah() {
                         </span>
                       </p>
 
-                      <h3 className="mt-5 text-title">{k.nama}</h3>
-                      <p className={`m-0 mt-5 text-body text-ink ${k.gambar ? "max-w-2xl" : "max-w-3xl"}`}>
+                      <h3 className="mt-4 text-title">{k.nama}</h3>
+                      <p className={`m-0 mt-4 text-body text-ink ${k.gambar ? "max-w-2xl" : "max-w-3xl"}`}>
                         {k.ringkas}
                       </p>
-                      <p className="m-0 mt-4 text-label text-faint">{k.peran}</p>
+                      <p className="m-0 mt-3 text-label text-faint">{k.peran}</p>
 
                       <dl
-                        className={`m-0 mt-10 grid gap-x-8 gap-y-6 ${
+                        className={`m-0 mt-8 grid gap-x-8 gap-y-6 ${
                           k.gambar ? "grid-cols-2" : "grid-cols-2 sm:grid-cols-3"
                         }`}
                       >
@@ -135,10 +181,8 @@ export default function Rumah() {
                           <div key={b.label} className="min-w-0">
                             <dt className="text-label text-faint">{b.label}</dt>
                             <dd
-                              className={`m-0 mt-2 angka ${
-                                b.kode
-                                  ? "font-mono text-caption leading-snug text-ink"
-                                  : "font-display text-bukti font-medium text-ink"
+                              className={`m-0 mt-2 angka font-mono text-bukti font-medium leading-tight text-ink ${
+                                b.kode ? "break-words" : ""
                               }`}
                             >
                               {b.nilai}
@@ -147,7 +191,7 @@ export default function Rumah() {
                         ))}
                       </dl>
 
-                      <p className="m-0 mt-10 font-mono text-label leading-relaxed text-faint">
+                      <p className="m-0 mt-8 font-mono text-label leading-relaxed text-faint">
                         {k.tumpukan.join(" · ")}
                       </p>
                     </div>
@@ -192,19 +236,28 @@ export default function Rumah() {
           </div>
         </section>
 
-        {/* ── Keahlian ── */}
+        {/* ── Keahlian: daftar per gugus dengan bar taraf ── */}
         <section id="keahlian" className="bagian scroll-mt-24 bg-surface">
           <div className="wadah">
-            <h2 className="text-sub">Keahlian</h2>
-            <div className="mt-16 grid gap-12 lg:grid-cols-12 lg:gap-8">
+            <div className="grid gap-6 lg:grid-cols-12 lg:gap-0">
+              <h2 className="text-sub min-w-0 lg:col-span-5">Keahlian</h2>
+              <p className="m-0 max-w-sm text-body text-muted lg:col-span-6 lg:col-start-7 lg:pt-3">
+                Tiga gugus alat yang saya pakai. Bar di kanan menunjukkan seberapa sering.
+              </p>
+            </div>
+
+            <div className="mt-12 grid gap-12 lg:mt-14 lg:grid-cols-3 lg:gap-10">
               {keahlian.map((g) => (
-                <div key={g.gugus} className="min-w-0 lg:col-span-4">
-                  <h3 className="font-mono text-label font-medium text-ink">{g.gugus}</h3>
-                  <ul className="m-0 mt-6 grid list-none gap-5 p-0">
+                <div key={g.gugus} className="min-w-0">
+                  <h3 className="eyebrow m-0 font-medium text-ink">{g.gugus}</h3>
+                  <ul className="m-0 mt-5 list-none p-0">
                     {g.isi.map((s) => (
-                      <li key={s.nama} className="grid gap-1">
-                        <span className="text-body font-medium text-ink">{s.nama}</span>
-                        <span className="text-label text-faint">{s.taraf}</span>
+                      <li
+                        key={s.nama}
+                        className="flex items-center justify-between gap-6 border-t border-line py-3 last:border-b"
+                      >
+                        <span className="min-w-0 text-caption text-ink">{s.nama}</span>
+                        <Meter taraf={s.taraf} />
                       </li>
                     ))}
                   </ul>
@@ -216,11 +269,11 @@ export default function Rumah() {
 
         {/* ── Perjalanan ── */}
         <section id="perjalanan" className="bagian scroll-mt-24 bg-paper">
-          <div className="wadah grid gap-16 lg:grid-cols-12 lg:gap-0">
+          <div className="wadah grid gap-12 lg:grid-cols-12 lg:gap-0">
             <h2 className="text-sub min-w-0 lg:col-span-4">Perjalanan</h2>
-            <ol className="m-0 mt-0 grid list-none gap-0 p-0 lg:col-span-7 lg:col-start-5">
+            <ol className="m-0 grid list-none gap-0 p-0 lg:col-span-7 lg:col-start-5">
               {langkah.map((l, i) => (
-                <li key={l.judul} className="relative grid gap-1 pb-12 pl-10 last:pb-0">
+                <li key={l.judul} className="relative grid gap-1 pb-10 pl-10 last:pb-0">
                   <span
                     aria-hidden
                     className="absolute left-0 top-2 h-2.5 w-2.5 rounded-[1px] bg-navy"
@@ -245,7 +298,7 @@ export default function Rumah() {
         <section id="kontak" className="bagian scroll-mt-24 bg-surface">
           <div className="wadah">
             <h2 className="text-sub">Kontak</h2>
-            <div className="mt-12">
+            <div className="mt-10 lg:mt-12">
               <Kontak />
             </div>
           </div>
@@ -253,7 +306,7 @@ export default function Rumah() {
       </main>
 
       <footer className="bg-paper">
-        <div className="wadah flex flex-wrap items-center justify-between gap-6 py-16">
+        <div className="wadah flex flex-wrap items-center justify-between gap-6 py-14">
           <p className="m-0 text-caption text-faint">
             {identitas.nama} &middot; {identitas.sekolah}
           </p>

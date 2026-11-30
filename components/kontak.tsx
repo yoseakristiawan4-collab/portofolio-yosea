@@ -86,13 +86,13 @@ export default function Kontak() {
   const kelasLabel = "text-label font-medium text-muted";
 
   return (
-    <div className="grid gap-16 lg:grid-cols-12 lg:gap-0">
+    <div className="grid gap-12 lg:grid-cols-12 lg:gap-0">
       <div className="min-w-0 lg:col-span-5">
-        <p className="m-0 max-w-md text-lead text-muted">
+        <p className="m-0 max-w-sm text-body text-muted">
           Tulis pesan kalau kamu butuh orang yang paham aplikasi sekolah, atau ingin mengerjakan
           tugas bersama. Saya balas lewat email.
         </p>
-        <dl className="m-0 mt-10 grid gap-5 text-caption">
+        <dl className="m-0 mt-8 grid gap-5 text-caption">
           <div className="flex flex-wrap items-baseline gap-x-4">
             <dt className={`w-20 ${kelasLabel}`}>Email</dt>
             <dd className="m-0">
