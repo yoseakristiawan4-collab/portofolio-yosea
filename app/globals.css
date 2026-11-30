@@ -1,0 +1,376 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* ── Skala dasar ─────────────────────────────────────────────
+   Spacing mengikuti tangga 4/8/12/16/24/32/48/64/96/128.
+   Semua permukaan besar memakai warna bertint: tidak ada putih
+   polos, tidak ada gelap low-contrast. */
+
+:root {
+  /* kertas */
+  --paper: #fbf7ee;
+  --surface: #f3ecdd;
+  --surface-hasil: #efe7d8;
+  --line: #ded3bd;
+  --line-kuat: #c9bb9f;
+
+  /* merek */
+  --navy: #16294c;
+  --navy-tekuk: #0f1e39;
+  --navy-lembut: #2a4270;
+  --emas: #b08a3e;
+  --emas-tekuk: #7d5f28;
+
+  /* teks */
+  --tinta: #12203a;
+  --tinta-pudar: #55607a;
+  --tinta-samar: #7c869c;
+
+  /* bayangan fisik, bukan glow */
+  --bayangan-kartu: 0 1px 0 var(--line-kuat), 0 14px 28px -20px rgba(18, 32, 58, 0.5);
+  --bayangan-terangkat: 0 1px 0 var(--line-kuat), 0 22px 40px -24px rgba(18, 32, 58, 0.55);
+
+  /* skala tipe */
+  --fs-label: 0.75rem;
+  --fs-caption: 0.8125rem;
+  --fs-tubuh: 0.9375rem;
+  --fs-lead: 1.125rem;
+  --fs-judul: 1.375rem;
+  --fs-sub: 1.75rem;
+  --fs-display: clamp(2.75rem, 7vw, 5.5rem);
+
+  /* gerak */
+  --g-ms: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --g-masuk: 140ms;
+  --g-keluar: 200ms;
+  --g-tekan: 90ms;
+
+  color-scheme: light;
+}
+
+.dark {
+  --paper: #101a2c;
+  --surface: #17253c;
+  --surface-hasil: #1d2e48;
+  --line: #2b3d59;
+  --line-kuat: #3c5274;
+
+  --navy: #e6dcc4;
+  --navy-tekuk: #f5efe2;
+  --navy-lembut: #b9c6da;
+  --emas: #c9a15a;
+  --emas-tekuk: #e0c48d;
+
+  --tinta: #f0eadb;
+  --tinta-pudar: #a9b6cb;
+  --tinta-samar: #7f8ea6;
+
+  --bayangan-kartu: 0 1px 0 #000000, 0 14px 28px -18px rgba(0, 0, 0, 0.7);
+  --bayangan-terangkat: 0 1px 0 #000000, 0 22px 40px -20px rgba(0, 0, 0, 0.75);
+
+  color-scheme: dark;
+}
+
+@theme inline {
+  --color-paper: var(--paper);
+  --color-surface: var(--surface);
+  --color-tint: var(--surface-hasil);
+  --color-line: var(--line);
+  --color-line-strong: var(--line-kuat);
+  --color-navy: var(--navy);
+  --color-navy-deep: var(--navy-tekuk);
+  --color-navy-soft: var(--navy-lembut);
+  --color-gold: var(--emas);
+  --color-gold-ink: var(--emas-tekuk);
+  --color-ink: var(--tinta);
+  --color-muted: var(--tinta-pudar);
+  --color-faint: var(--tinta-samar);
+
+  --font-display: var(--font-fraunces), ui-serif, Georgia, serif;
+  --font-sans: var(--font-public), ui-sans-serif, sans-serif;
+  --font-mono: var(--font-plex-mono), ui-monospace, monospace;
+
+  --text-label: var(--fs-label);
+  --text-caption: var(--fs-caption);
+  --text-body: var(--fs-tubuh);
+  --text-lead: var(--fs-lead);
+  --text-title: var(--fs-judul);
+  --text-sub: var(--fs-sub);
+  --text-display: var(--fs-display);
+}
+
+@layer base {
+  * {
+    border-color: var(--line);
+  }
+
+  html {
+    scroll-behavior: smooth;
+  }
+
+  body {
+    background: var(--paper);
+    color: var(--tinta);
+    font-family: var(--font-public), ui-sans-serif, sans-serif;
+    font-size: var(--fs-tubuh);
+    line-height: 1.65;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-fraunces), ui-serif, Georgia, serif;
+    font-weight: 600;
+    letter-spacing: -0.015em;
+    line-height: 1.08;
+    color: var(--tinta);
+    text-wrap: balance;
+  }
+
+  ::selection {
+    background: var(--emas);
+    color: #16294c;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--emas-tekuk);
+    outline-offset: 3px;
+  }
+}
+
+/* ── Komponen ──────────────────────────────────────────────── */
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 44px;
+  padding: 0 1.25rem;
+  border-radius: 2px;
+  font-size: var(--fs-caption);
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  text-decoration: none;
+  cursor: pointer;
+  transition:
+    transform var(--g-masuk) var(--g-ms),
+    box-shadow var(--g-masuk) var(--g-ms),
+    background-color var(--g-masuk) var(--g-ms);
+}
+
+.btn-utama {
+  background: var(--navy-tekuk);
+  color: var(--paper);
+  box-shadow: 0 2px 0 var(--emas-tekuk);
+}
+
+.dark .btn-utama {
+  background: var(--navy);
+  color: var(--navy-tekuk);
+}
+
+.btn-utama:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 0 var(--emas-tekuk), 0 16px 26px -18px rgba(18, 32, 58, 0.7);
+}
+
+.btn-utama:active {
+  transform: translateY(1px);
+  box-shadow: 0 0 0 var(--emas-tekuk);
+  transition-duration: var(--g-tekan);
+}
+
+.btn-garis {
+  background: transparent;
+  color: var(--tinta);
+  box-shadow: inset 0 0 0 2px var(--navy-tekuk);
+}
+
+.btn-garis:hover {
+  background: var(--surface);
+  transform: translateY(-2px);
+  box-shadow: inset 0 0 0 2px var(--navy-tekuk), 0 12px 22px -18px rgba(18, 32, 58, 0.6);
+}
+
+.btn-garis:active {
+  transform: translateY(1px);
+  box-shadow: inset 0 0 0 2px var(--navy-tekuk);
+  transition-duration: var(--g-tekan);
+}
+
+.kartu {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 3px;
+  box-shadow: var(--bayangan-kartu);
+  transition:
+    transform var(--g-keluar) var(--g-ms),
+    box-shadow var(--g-keluar) var(--g-ms),
+    border-color var(--g-keluar) var(--g-ms);
+}
+
+.kartu-angkat:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--bayangan-terangkat);
+  border-color: var(--line-kuat);
+}
+
+/* garis bawah geser untuk tautan footer/nav */
+.tautan-garis {
+  position: relative;
+  text-decoration: none;
+}
+
+.tautan-garis::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  bottom: -3px;
+  height: 2px;
+  width: 100%;
+  background: var(--emas-tekuk);
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform var(--g-masuk) var(--g-ms);
+}
+
+.tautan-garis:hover::after,
+.tautan-garis[data-aktif="true"]::after {
+  transform: scaleX(1);
+}
+
+.eyebrow {
+  font-family: var(--font-plex-mono), ui-monospace, monospace;
+  font-size: var(--fs-label);
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--emas-tekuk);
+}
+
+/* ── Adegan 3D: cincin coplanar, bukan cahaya ───────────────
+   Semua cincin berbagi rotateX + translateZ yang sama supaya
+   concentric dan tidak saling menabrak di proyeksi 2D. */
+
+.adegan {
+  perspective: 900px;
+  perspective-origin: 50% 45%;
+}
+
+.adegan-dalam {
+  position: relative;
+  display: grid;
+  place-items: center;
+  aspect-ratio: 1;
+  width: 100%;
+  max-width: 22rem;
+  transform-style: preserve-3d;
+  animation: melayang 9s var(--g-ms) infinite;
+  will-change: transform;
+}
+
+.cincin {
+  position: absolute;
+  border-radius: 50%;
+  border-style: solid;
+  transform: rotateX(66deg);
+}
+
+.cincin-1 {
+  width: 100%;
+  height: 100%;
+  border-width: 2px;
+  border-color: var(--navy);
+  opacity: 0.85;
+}
+
+.cincin-2 {
+  width: 78%;
+  height: 78%;
+  border-width: 2px;
+  border-color: var(--emas);
+}
+
+.cincin-3 {
+  width: 56%;
+  height: 56%;
+  border-width: 2px;
+  border-color: var(--line-kuat);
+}
+
+/* hover tidak menyentuh properti animasi berjalan: transform
+   cincin hidup di ::before supaya float-nya tidak melompat */
+.adegan-dalam::before {
+  content: "";
+  position: absolute;
+  width: 42%;
+  height: 42%;
+  border-radius: 50%;
+  background: var(--surface-hasil);
+  transform: rotateX(66deg) translateZ(-1px);
+  transition: transform var(--g-keluar) var(--g-ms);
+}
+
+.adegan:hover .adegan-dalam::before {
+  transform: rotateX(66deg) translateZ(24px);
+}
+
+.ubin-inisial {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 34%;
+  aspect-ratio: 1;
+  background: #ffffff;
+  border-radius: 4px;
+  box-shadow: 0 10px 22px -14px rgba(18, 32, 58, 0.8), inset 0 0 0 2px var(--navy-tekuk);
+  font-family: var(--font-fraunces), ui-serif, Georgia, serif;
+  font-size: clamp(1.5rem, 5vw, 2.5rem);
+  font-weight: 600;
+  color: var(--navy-tekuk);
+  letter-spacing: -0.02em;
+  transform: translateZ(40px);
+}
+
+@keyframes melayang {
+  0%,
+  100% {
+    transform: translateY(0) rotateX(2deg) rotateY(-3deg) rotateZ(0deg) scale(1);
+  }
+  50% {
+    transform: translateY(-10px) rotateX(-1deg) rotateY(3deg) rotateZ(-1.5deg) scale(1.02);
+  }
+}
+
+/* ── Muncul saat digulir: naik saja, tanpa fade ──────────── */
+
+.naik {
+  transform: translateY(14px);
+  transition: transform 260ms var(--g-ms);
+  transition-delay: var(--jeda, 0ms);
+}
+
+.naik[data-kelihatan="true"] {
+  transform: translateY(0);
+}
+
+/* ── Hormati pengguna yang tidak mau gerak ─────────────────── */
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  .adegan-dalam,
+  .naik,
+  .btn,
+  .kartu {
+    animation: none !important;
+    transition: none !important;
+  }
+
+  .naik {
+    transform: none;
+  }
+}
