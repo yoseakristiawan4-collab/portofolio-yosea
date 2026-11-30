@@ -50,7 +50,7 @@ export default function Kepala() {
         <a href="#atas" className="flex items-center gap-3 no-underline">
           <span
             aria-hidden
-            className="grid h-9 w-9 shrink-0 place-items-center rounded-[3px] bg-white text-[0.8125rem] font-semibold tracking-tight text-navy-deep shadow-[inset_0_0_0_2px_var(--navy-tekuk)]"
+            className="grid h-9 w-9 shrink-0 place-items-center rounded-[3px] bg-white text-[0.8125rem] font-semibold tracking-tight text-[#16294c] shadow-[inset_0_0_0_2px_#16294c]"
           >
             {identitas.inisial}
           </span>
@@ -79,17 +79,21 @@ export default function Kepala() {
           <SelingTema />
         </nav>
 
-        <button
-          type="button"
-          onClick={() => setBuka((s) => !s)}
-          aria-expanded={buka}
-          aria-controls="menu-mob"
-          className="btn btn-garis md:hidden !min-h-11 px-3"
-        >
-          <span className="font-mono text-label uppercase tracking-[0.14em]">
-            {buka ? "Tutup" : "Menu"}
-          </span>
-        </button>
+        {/* .btn berada di luar cascade layer, jadi jangan dilawan dengan
+            utilitas display Tailwind: pembungkus yang menangani penyembunyian */}
+        <div className="md:hidden">
+          <button
+            type="button"
+            onClick={() => setBuka((s) => !s)}
+            aria-expanded={buka}
+            aria-controls="menu-mob"
+            className="btn btn-garis px-3"
+          >
+            <span className="font-mono text-label uppercase tracking-[0.14em]">
+              {buka ? "Tutup" : "Menu"}
+            </span>
+          </button>
+        </div>
       </div>
 
       {buka && (

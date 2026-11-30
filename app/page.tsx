@@ -13,7 +13,7 @@ export default function Rumah() {
           <div className="grid items-center gap-12 lg:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)] lg:gap-16">
             <div>
               <p className="eyebrow m-0">
-                Portofolio {new Date().getFullYear()} &middot; {identitas.kelas}
+                Portofolio {identitas.tahun} &middot; {identitas.kelas}
               </p>
               <h1 className="mt-6 text-display font-display text-ink">{identitas.nama}</h1>
               <p className="mt-6 max-w-xl text-lead text-muted">
@@ -44,7 +44,7 @@ export default function Rumah() {
               </dl>
             </div>
 
-            <div className="adegan mx-auto w-full max-w-sm lg:max-w-md">
+            <div className="adegan">
               <div className="adegan-dalam">
                 <span className="cincin cincin-1" aria-hidden />
                 <span className="cincin cincin-2" aria-hidden />

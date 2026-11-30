@@ -17,10 +17,6 @@ export default function Naik({
   useEffect(() => {
     const el = acuan.current;
     if (!el) return;
-    if (!("IntersectionObserver" in window)) {
-      setKelihatan(true);
-      return;
-    }
     const pengamat = new IntersectionObserver(
       (masukan) => {
         if (masukan.some((m) => m.isIntersecting)) {

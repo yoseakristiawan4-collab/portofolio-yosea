@@ -23,7 +23,7 @@ const plexMono = IBM_Plex_Mono({
   display: "swap",
 });
 
-const judul = `${identitas.nama} ${identitas.peran}`;
+const judul = `${identitas.nama}, ${identitas.peran}`;
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://yoseakristiawan.vercel.app"),

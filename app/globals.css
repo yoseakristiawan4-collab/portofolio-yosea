@@ -25,7 +25,7 @@
   /* teks */
   --tinta: #12203a;
   --tinta-pudar: #55607a;
-  --tinta-samar: #7c869c;
+  --tinta-samar: #5d6880;
 
   /* bayangan fisik, bukan glow */
   --bayangan-kartu: 0 1px 0 var(--line-kuat), 0 14px 28px -20px rgba(18, 32, 58, 0.5);
@@ -64,7 +64,7 @@
 
   --tinta: #f0eadb;
   --tinta-pudar: #a9b6cb;
-  --tinta-samar: #7f8ea6;
+  --tinta-samar: #8d9ab1;
 
   --bayangan-kartu: 0 1px 0 #000000, 0 14px 28px -18px rgba(0, 0, 0, 0.7);
   --bayangan-terangkat: 0 1px 0 #000000, 0 22px 40px -20px rgba(0, 0, 0, 0.75);
@@ -168,7 +168,7 @@
 
 .dark .btn-utama {
   background: var(--navy);
-  color: var(--navy-tekuk);
+  color: #0f1e39;
 }
 
 .btn-utama:hover {
@@ -255,7 +255,11 @@
 
 .adegan {
   perspective: 900px;
-  perspective-origin: 50% 45%;
+  perspective-origin: 50% 50%;
+  display: grid;
+  place-items: center;
+  width: min(22rem, 68vw);
+  margin-inline: auto;
 }
 
 .adegan-dalam {
@@ -264,7 +268,6 @@
   place-items: center;
   aspect-ratio: 1;
   width: 100%;
-  max-width: 22rem;
   transform-style: preserve-3d;
   animation: melayang 9s var(--g-ms) infinite;
   will-change: transform;
@@ -324,11 +327,11 @@
   aspect-ratio: 1;
   background: #ffffff;
   border-radius: 4px;
-  box-shadow: 0 10px 22px -14px rgba(18, 32, 58, 0.8), inset 0 0 0 2px var(--navy-tekuk);
+  box-shadow: 0 10px 22px -14px rgba(18, 32, 58, 0.8), inset 0 0 0 2px #16294c;
   font-family: var(--font-fraunces), ui-serif, Georgia, serif;
   font-size: clamp(1.5rem, 5vw, 2.5rem);
   font-weight: 600;
-  color: var(--navy-tekuk);
+  color: #16294c;
   letter-spacing: -0.02em;
   transform: translateZ(40px);
 }

@@ -10,7 +10,7 @@ const polEmail = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 export default function Kontak() {
   const [nilai, setNilai] = useState({ nama: "", email: "", pesan: "" });
   const [galat, setGalat] = useState<Galat>({});
-  const [siap, setSiap] = useState(false);
+  const [tautan, setTautan] = useState("");
 
   function periksa(v: typeof nilai): Galat {
     const g: Galat = {};
@@ -24,11 +24,15 @@ export default function Kontak() {
     e.preventDefault();
     const g = periksa(nilai);
     setGalat(g);
-    if (Object.keys(g).length) return;
+    if (Object.keys(g).length) {
+      setTautan("");
+      return;
+    }
     const subjek = `Pesan portofolio dari ${nilai.nama.trim()}`;
     const badan = `${nilai.pesan.trim()}\n\nBalas ke: ${nilai.email.trim()}`;
-    setSiap(true);
-    location.href = `mailto:${identitas.email}?subject=${encodeURIComponent(subjek)}&body=${encodeURIComponent(badan)}`;
+    setTautan(
+      `mailto:${identitas.email}?subject=${encodeURIComponent(subjek)}&body=${encodeURIComponent(badan)}`,
+    );
   }
 
   const kelasBidang =
@@ -91,7 +95,7 @@ export default function Kontak() {
               aria-invalid={Boolean(galat.nama)}
               placeholder="Nama kamu"
             />
-            {galat.nama && <span className="text-caption text-gold-ink">{galat.nama}</span>}
+            {galat.nama && <span role="alert" className="text-caption text-gold-ink">{galat.nama}</span>}
           </label>
 
           <label className="grid gap-2">
@@ -106,7 +110,7 @@ export default function Kontak() {
               aria-invalid={Boolean(galat.email)}
               placeholder="nama@surel.com"
             />
-            {galat.email && <span className="text-caption text-gold-ink">{galat.email}</span>}
+            {galat.email && <span role="alert" className="text-caption text-gold-ink">{galat.email}</span>}
           </label>
 
           <label className="grid gap-2">
@@ -120,18 +124,25 @@ export default function Kontak() {
               aria-invalid={Boolean(galat.pesan)}
               placeholder="Butuh apa, dan kapan tenggatnya?"
             />
-            {galat.pesan && <span className="text-caption text-gold-ink">{galat.pesan}</span>}
+            {galat.pesan && <span role="alert" className="text-caption text-gold-ink">{galat.pesan}</span>}
           </label>
 
           <div className="flex flex-wrap items-center gap-4">
-            <button type="submit" className="btn btn-utama">
-              Susun email
-              <span aria-hidden>&rarr;</span>
-            </button>
+            {tautan ? (
+              <a href={tautan} data-uji="tautan-email" className="btn btn-utama">
+                Buka aplikasi email
+                <span aria-hidden>&rarr;</span>
+              </a>
+            ) : (
+              <button type="submit" className="btn btn-utama">
+                Susun email
+                <span aria-hidden>&rarr;</span>
+              </button>
+            )}
             <p className="m-0 max-w-xs text-caption text-faint">
-              {siap
-                ? "Aplikasi email kamu sudah dibuka dengan surat yang terisi."
-                : "Tidak ada server yang menyimpan pesan ini. Tombol membuka aplikasi email kamu dengan surat terisi."}
+              {tautan
+                ? "Pesan kamu sudah tersusun. Tautan di samping membuka aplikasi email kamu, dan tidak ada server yang menyimpannya."
+                : "Tidak ada server yang menyimpan pesan ini. Setelah valid, tombol berubah menjadi tautan yang membuka aplikasi email kamu."}
             </p>
           </div>
         </div>

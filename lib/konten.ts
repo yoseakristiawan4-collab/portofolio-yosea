@@ -3,6 +3,7 @@ export const identitas = {
   inisial: "YK",
   peran: "Web Developer",
   kelas: "XI-C PPLG",
+  tahun: "2026",
   sekolah: "SMK Telekomunikasi Tunas Harapan",
   email: "yoseakristiawan@gmail.com",
   github: "https://github.com/yoseakristiawan4-collab",
