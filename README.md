@@ -69,12 +69,16 @@ Ketiga skrip ini memakai Chrome yang terpasang lewat CDP, dan butuh server produ
 
 ```bash
 npx next start -p 3311
-node _verif/uji-fungsi.mjs       # 60 periksa: tema, hero 3D, menu, form, kontrak API, reduced motion
+node _verif/uji-fungsi.mjs       # 75 periksa: tema, hero 3D, indeks karya, menu, form, kontrak API, reduced motion
 node _verif/ukur-tampilan.mjs    # 4 lebar x 2 tema: luber, teks kecil, kontras, permukaan putih, cakupan emas
 node _verif/ambil-bagian.mjs     # tangkapan per bagian ke _verif/bagian/ untuk dinilai dengan mata
+node _verif/ambil-karya.mjs      # potret layar asli karya ke _verif/karya/ (sumber public/karya/)
 ```
 
-Hasil terakhir: 60 lulus / 0 gagal, delapan baris tampilan nol semua, cakupan warna emas 0,02–0,05%.
+Hasil terakhir: 75 lulus / 0 gagal, delapan baris tampilan nol semua, cakupan warna emas 0,03–0,07%.
+Tangkapan layar di `public/karya/` dipotret dari layar yang benar-benar tampil: halaman masuk BK Telsa
+di produksi dan beranda AskTunas dari hasil build lokal. Baris karya tanpa gambar melebarkan kolom
+teksnya, tidak memakai tempat kosong.
 
 Aturan kerja dan titik temunya dengan gaya desain yang dipakai ada di `AGENTS.md` dan
 `.qoder/rules/engineering-standards.md`.

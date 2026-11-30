@@ -16,6 +16,8 @@ const browser = await puppeteer.launch({
 });
 
 const page = await browser.newPage();
+// chunk CSS bisa tetap memakai nama hash yang sama setelah build ulang
+await page.setCacheEnabled(false);
 page.on("pageerror", (e) => console.log("PAGEERROR:", e.message));
 page.on("console", (m) => m.type() === "error" && console.log("CONSOLE:", m.text()));
 

@@ -118,7 +118,7 @@ const diam = await page.evaluate(() =>
     return { cx: b.left + b.width / 2, cy: b.top + b.height / 2, w: b.width };
   }),
 );
-cek("tiga cincin terpasang", diam.length === 3, `jumlah=${diam.length}`);
+cek("empat cincin terpasang", diam.length === 4, `jumlah=${diam.length}`);
 
 // Lingkar sepusat yang dimiringkan wajar punya pusat kotak pembatas berbeda
 // (pemendekan perspektif tidak merata). Yang membuktikan "tidak bertabrakan":
@@ -140,7 +140,7 @@ const geometric = await page.evaluate(() => {
   return kotak;
 });
 cek(
-  "pusat layout ketiga cincin sama",
+  "pusat layout semua cincin sama",
   geometric.every((c) => Math.abs(c.lx - geometric[0].lx) < 1 && Math.abs(c.ly - geometric[0].ly) < 1),
   `dx=${Math.max(...geometric.map((c) => Math.abs(c.lx - geometric[0].lx))).toFixed(2)} dy=${Math.max(...geometric.map((c) => Math.abs(c.ly - geometric[0].ly))).toFixed(2)}`,
 );
@@ -154,29 +154,54 @@ cek(
   diam.every((c) => Math.abs(c.cx - diam[0].cx) < 2),
   `dx=${Math.max(...diam.map((c) => Math.abs(c.cx - diam[0].cx))).toFixed(2)}`,
 );
-const geser = Math.max(
-  Math.abs(geometric[0].cy - geometric[1].cy),
-  Math.abs(geometric[1].cy - geometric[2].cy),
-);
+const geser = Math.max(...geometric.slice(1).map((c, i) => Math.abs(c.cy - geometric[i].cy)));
+const celahH = geometric.slice(1).map((c, i) => (geometric[i].h - c.h) / 2 - geser);
 cek(
-  "celah tepi lebih besar dari geseran proyeksi",
-  (geometric[0].h - geometric[1].h) / 2 - geser > 8 &&
-    (geometric[1].h - geometric[2].h) / 2 - geser > 8,
-  `celah=${((geometric[0].h - geometric[1].h) / 2).toFixed(0)}/${((geometric[1].h - geometric[2].h) / 2).toFixed(0)} geser=${geser.toFixed(1)}`,
+  "celah tepi tiap cincin lebih besar dari geseran proyeksi",
+  celahH.every((v) => v > 8),
+  `celah=${celahH.map((v) => v.toFixed(0)).join("/")} geser=${geser.toFixed(1)}`,
 );
 cek(
   "garis tengah berbeda bertingkat",
-  diam[0].w > diam[1].w + 20 && diam[1].w > diam[2].w + 20,
+  diam.slice(1).every((c, i) => diam[i].w > c.w + 20),
   `${diam.map((c) => Math.round(c.w)).join("/")}`,
 );
+const celahW = diam.slice(1).map((c, i) => (diam[i].w - c.w) / 2);
 cek(
-  "celah antar cincin lebih besar dari geseran proyeksi",
-  (diam[0].w - diam[1].w) / 2 > 40 && (diam[1].w - diam[2].w) / 2 > 40,
-  `celah=${((diam[0].w - diam[1].w) / 2).toFixed(0)}/${((diam[1].w - diam[2].w) / 2).toFixed(0)}`,
+  "jarak antar cincin lega dan mengecil ke dalam",
+  celahW.every((v) => v > 30) && celahW.every((v, i) => i === 0 || v < celahW[i - 1]),
+  `celah=${celahW.map((v) => v.toFixed(0)).join("/")} px`,
 );
 cek(
   "garis cincin 2px, bukan hairline",
   await page.evaluate(() => getComputedStyle(document.querySelector(".cincin-1")).borderTopWidth === "2px"),
+);
+
+// dua keping kertas harus duduk pada ketinggian yang berbeda, bukan sedatar cincin
+const lapisan = await page.evaluate(() => {
+  const ambil = (sel) => {
+    const m = getComputedStyle(document.querySelector(sel)).transform.match(/matrix3d\((.+)\)/);
+    const angka = m ? m[1].split(",").map((x) => parseFloat(x)) : [];
+    return angka.length ? angka[14] : NaN;
+  };
+  return { depan: ambil(".kertas-1"), belakang: ambil(".kertas-2"), tile: ambil(".ubin-inisial") };
+});
+cek("kertas depan mengambang di depan cincin", lapisan.depan > 40, `${lapisan.depan.toFixed(0)}px`);
+cek("kertas belakang tertinggal di belakang cincin", lapisan.belakang < -40, `${lapisan.belakang.toFixed(0)}px`);
+cek("kedua kertas tidak pada bidang yang sama", Math.abs(lapisan.depan - lapisan.belakang) > 80, `${(lapisan.depan - lapisan.belakang).toFixed(0)}px`);
+cek(
+  "adegan mendominasi: minimal 480px lebarnya di 1440",
+  await page.evaluate(() => document.querySelector(".adegan").getBoundingClientRect().width >= 480),
+  await page.evaluate(() => Math.round(document.querySelector(".adegan").getBoundingClientRect().width) + "px"),
+);
+cek(
+  "tile monogram 38% lebar adegan (kotak layout, bukan proyeksi)",
+  await page.evaluate(() => {
+    const scene = document.querySelector(".adegan-dalam").offsetWidth;
+    const tile = document.querySelector(".ubin-inisial").offsetWidth;
+    return Math.abs(tile / scene - 0.38) < 0.01;
+  }),
+  await page.evaluate(() => (document.querySelector(".ubin-inisial").offsetWidth / document.querySelector(".adegan-dalam").offsetWidth).toFixed(3)),
 );
 await page.evaluate(() => {
   document.querySelector(".adegan-dalam").style.animation = "";
@@ -339,33 +364,82 @@ cek(
   await page.evaluate(() => getComputedStyle(document.querySelector(".kartu")).transitionDuration),
 );
 
-// ── 8. kartu: diam = garis solid, melayang = 2px ───────────────
-console.log("[kartu]");
+// ── 8. indeks karya: garis pemisah, bingkai miring 1°, bukti terukur ──
+console.log("[indeks karya]");
 await page.emulateMediaFeatures([{ name: "prefers-reduced-motion", value: "no-preference" }]);
 await page.goto(URL_APP, { waitUntil: "load" });
 await page.evaluate(() => document.getElementById("karya").scrollIntoView());
-const kartu = await page.$(".kartu-angkat");
-const diamKartu = await page.evaluate(() => {
-  const s = getComputedStyle(document.querySelector(".kartu-angkat"));
-  return { bayangan: s.boxShadow, naik: s.transform };
+
+const baris = await page.$$(".baris-karya");
+cek("tiga baris karya terrender", baris.length === 3, `dapat ${baris.length}`);
+
+const gayaBaris = await page.evaluate(() => {
+  const s = getComputedStyle(document.querySelector(".baris-karya"));
+  return { atas: s.borderTopWidth, gaya: s.borderTopStyle, blok: s.paddingBlockStart };
+});
+cek("tiap baris dipisah garis 1px solid", gayaBaris.atas === "1px" && gayaBaris.gaya === "solid", JSON.stringify(gayaBaris));
+cek("ritme vertikal baris 40px atau 56px", ["40px", "56px"].includes(gayaBaris.blok), gayaBaris.blok);
+
+const bingkaiDiam = await page.evaluate(() => {
+  const s = getComputedStyle(document.querySelector(".bingkai-karya"));
+  const i = getComputedStyle(document.querySelector(".bingkai-karya img"));
+  return { bayangan: s.boxShadow, putar: i.transform };
 });
 cek(
-  "bayangan saat diam hanya garis solid",
-  /^rgba?\([\d.,\s]+\)\s+0px 0px 0px 1px$/.test(diamKartu.bayangan),
-  diamKartu.bayangan,
+  "bayangan bingkai saat diam hanya garis solid",
+  /^rgba?\([\d.,\s]+\)\s+0px 0px 0px 1px$/.test(bingkaiDiam.bayangan),
+  bingkaiDiam.bayangan,
 );
-cek("kartu tidak melayang saat diam", diamKartu.naik === "none", diamKartu.naik);
-await kartu.hover();
-await new Promise((r) => setTimeout(r, 300));
+cek("bingkai miring 1 derajat saat diam", bingkaiDiam.putar.startsWith("matrix(") && !/matrix\(1, 0, 0, 1, 0, 0\)/.test(bingkaiDiam.putar), bingkaiDiam.putar);
+
+const gambar = await page.evaluate(() => {
+  const imgs = [...document.querySelectorAll(".bingkai-karya img")];
+  return imgs.map((i) => {
+    const r = i.getBoundingClientRect();
+    return { alt: i.alt, lebar: r.width, tinggi: r.height, asli: i.naturalWidth, lazy: i.loading };
+  });
+});
+cek("dua tangkapan layar terpasang", gambar.length === 2, JSON.stringify(gambar.map((g) => g.asli)));
+cek("semua gambar punya alt yang menjelaskan", gambar.every((g) => g.alt.length > 20), gambar[0]?.alt);
+cek("gambar dimuat malas", gambar.every((g) => g.lazy === "lazy"), gambar[0]?.lazy);
 cek(
-  "kartu naik 2px saat disentuh kursor",
-  await page.evaluate(() => {
-    const t = getComputedStyle(document.querySelector(".kartu-angkat")).transform;
-    const m = t.match(/matrix\(1, 0, 0, 1, ([-\d.]+), ([-\d.]+)\)/);
-    return m && Math.abs(parseFloat(m[2]) - -2) < 0.6;
-  }),
-  await page.evaluate(() => getComputedStyle(document.querySelector(".kartu-angkat")).transform),
+  "rasio bingkai 16/10",
+  gambar.every((g) => Math.abs(g.lebar / g.tinggi - 1.6) < 0.06),
+  gambar.map((g) => (g.lebar / g.tinggi).toFixed(3)).join(", "),
 );
+cek(
+  "lebar gambar tidak meluap dari kolomnya",
+  await page.evaluate(() => {
+    const img = document.querySelector(".bingkai-karya img");
+    return img.getBoundingClientRect().right <= document.documentElement.clientWidth;
+  }),
+);
+
+await baris[0].hover();
+await new Promise((r) => setTimeout(r, 320));
+cek(
+  "gambar lurus dan naik 2px saat baris disentuh kursor",
+  await page.evaluate(() => {
+    const t = getComputedStyle(document.querySelector(".bingkai-karya img")).transform;
+    const m = t.match(/matrix\(([-\d.]+), ([-\d.]+), ([-\d.]+), ([-\d.]+), ([-\d.]+), ([-\d.]+)\)/);
+    if (!m) return false;
+    const sudut = (Math.atan2(parseFloat(m[2]), parseFloat(m[1])) * 180) / Math.PI;
+    return Math.abs(sudut) < 0.3 && Math.abs(parseFloat(m[6]) - -2) < 0.8;
+  }),
+  await page.evaluate(() => getComputedStyle(document.querySelector(".bingkai-karya img")).transform),
+);
+
+const angkaBukti = await page.evaluate(() => {
+  const dd = document.querySelector(".baris-karya dd");
+  const s = getComputedStyle(dd);
+  return { ukuran: parseFloat(s.fontSize), keluarga: s.fontFamily, rata: s.fontVariantNumeric };
+});
+cek(
+  "angka bukti memakai skala besar",
+  angkaBukti.ukuran >= 24,
+  `${angkaBukti.ukuran}px ${angkaBukti.keluarga.split(",")[0]}`,
+);
+cek("angka bukti memakai tabular-nums", angkaBukti.rata === "tabular-nums", angkaBukti.rata);
 
 // ── 9. kontrak API pesan ───────────────────────────────────────
 // Kunci x-forwarded-for dibuat acak tiap jalan supaya jendela batas 15 menit dari

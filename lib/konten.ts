@@ -21,6 +21,8 @@ export type Karya = {
   tumpukan: string[];
   bukti: { label: string; nilai: string; kode?: boolean }[];
   tautan?: { teks: string; href: string }[];
+  /* tangkapan layar asli, dipotret lewat peramban pada ukuran 1440x900 */
+  gambar?: { src: string; alt: string };
 };
 
 export const karya: Karya[] = [
@@ -40,6 +42,10 @@ export const karya: Karya[] = [
       { label: "Baris per kueri", nilai: "220 turun ke 25" },
     ],
     tautan: [{ teks: "Lihat aplikasi", href: "https://bk-telsa.vercel.app" }],
+    gambar: {
+      src: "/karya/bk-telsa.png",
+      alt: "Layar masuk BK Telsa di produksi, dengan alamat sekolah dan NPSN di sisi kiri",
+    },
   },
   {
     kode: "02",
@@ -69,6 +75,10 @@ export const karya: Karya[] = [
       { label: "Aplikasi", nilai: "2 dalam satu repositori" },
       { label: "Sambungan", nilai: "VITE_ADMIN_URL", kode: true },
     ],
+    gambar: {
+      src: "/karya/asktunas.jpg",
+      alt: "Beranda AskTunas: judul besar, lingkaran program keahlian, dan baris angka siswa aktif",
+    },
   },
 ];
 

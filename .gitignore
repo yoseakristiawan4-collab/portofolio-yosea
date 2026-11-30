@@ -44,6 +44,7 @@ next-env.d.ts
 # hasil tangkapan layar suite, jangan ikut naik
 _verif/tampilan/
 _verif/bagian/
+_verif/karya/
 _verif/server.log
 # cache markdown repo aturan tulis
 _verif/skill-md/

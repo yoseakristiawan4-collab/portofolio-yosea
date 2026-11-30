@@ -12,6 +12,8 @@ const browser = await puppeteer.launch({
   args: ["--no-sandbox", "--disable-dev-shm-usage"],
 });
 const page = await browser.newPage();
+// chunk CSS bisa tetap memakai nama hash yang sama setelah build ulang
+await page.setCacheEnabled(false);
 
 for (const [tema, lebar] of [
   ["terang", 1440],
