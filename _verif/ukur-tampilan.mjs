@@ -87,7 +87,12 @@ const probe = () =>
         keluar++;
         if (contoh.length < 4) contoh.push(`keluar:${el.tagName}.${el.className}`.slice(0, 90));
       }
-      if (el.scrollWidth > el.clientWidth + 1 && g.overflowX === "visible") luber++;
+      // .adegan memang meluber karena transform 3D, bukan karena tata letak
+      if (el.scrollWidth > el.clientWidth + 1 && g.overflowX === "visible" && !el.closest(".adegan")) {
+        luber++;
+        if (contoh.length < 6)
+          contoh.push(`luber:${el.tagName} "${el.textContent.trim().slice(0, 20)}" +${el.scrollWidth - el.clientWidth}px`);
+      }
 
       const fs = parseFloat(g.fontSize);
       const punyaTeks = [...el.childNodes].some(
@@ -129,7 +134,7 @@ const probe = () =>
     };
   });
 
-console.log("tema   lebar | luberDoc keluar teks<12 kontras putih tinggi");
+console.log("tema   lebar | luberDoc keluar luberElem teks<12 kontras putih aksen% tinggi");
 for (const t of tema) {
   for (const w of lebar) {
     await page.setViewport({ width: w, height: 900, deviceScaleFactor: 1 });
@@ -148,8 +153,41 @@ for (const t of tema) {
     });
     await new Promise((r) => setTimeout(r, 350));
     const h = await probe();
+
+    // cakupan warna aksen: hitung piksel layar pertama, bukan luas DOM.
+    // hanya --emas yang diukur; --navy terlalu dekat dengan warna tinta
+    const sasaran = await page.evaluate(() => {
+      const d = document.createElement("div");
+      d.style.color = getComputedStyle(document.documentElement).getPropertyValue("--emas").trim();
+      document.body.appendChild(d);
+      const m = getComputedStyle(d).color.match(/rgba?\(([^)]+)\)/);
+      d.remove();
+      return m[1].split(/[,\s/]+/).filter(Boolean).map(Number).slice(0, 3);
+    });
+    const gambar = await page.screenshot({ encoding: "base64" });
+    const emas = await page.evaluate(
+      async ([b64, rgb]) => {
+        const img = new Image();
+        img.src = "data:image/png;base64," + b64;
+        await img.decode();
+        const k = document.createElement("canvas");
+        k.width = img.width;
+        k.height = img.height;
+        const ctx = k.getContext("2d");
+        ctx.drawImage(img, 0, 0);
+        const pik = ctx.getImageData(0, 0, k.width, k.height).data;
+        const jauh = (a, c) => Math.abs(a[0] - c[0]) + Math.abs(a[1] - c[1]) + Math.abs(a[2] - c[2]);
+        let kena = 0;
+        for (let i = 0; i < pik.length; i += 4) {
+          if (jauh([pik[i], pik[i + 1], pik[i + 2]], rgb) <= 36) kena++;
+        }
+        return (kena / (k.width * k.height)) * 100;
+      },
+      [gambar, sasaran],
+    );
+
     console.log(
-      `${t.padEnd(6)} ${String(w).padStart(5)} | ${String(h.luberDokumen).padStart(8)} ${String(h.keluar).padStart(6)} ${String(h.teksKecil).padStart(7)} ${String(h.kontrasRendah).padStart(7)} ${String(h.putihPolos).padStart(5)} ${String(h.tinggi).padStart(6)}`,
+      `${t.padEnd(6)} ${String(w).padStart(5)} | ${String(h.luberDokumen).padStart(8)} ${String(h.keluar).padStart(6)} ${String(h.luber).padStart(9)} ${String(h.teksKecil).padStart(7)} ${String(h.kontrasRendah).padStart(7)} ${String(h.putihPolos).padStart(5)} ${emas.toFixed(2).padStart(6)} ${String(h.tinggi).padStart(6)}`,
     );
     if (h.contoh.length) console.log("       contoh:", h.contoh.join(" | "));
     await page.screenshot({ path: `_verif/tampilan/${t}-${w}.png`, fullPage: true });

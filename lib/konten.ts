@@ -8,7 +8,7 @@ export const identitas = {
   email: "yoseakristiawan@gmail.com",
   github: "https://github.com/yoseakristiawan4-collab",
   ringkas:
-    "Saya membangun aplikasi web penuh: basis data, aturan peran, dan antarmuka yang bisa diuji. Satu proyek sudah berjalan di produksi.",
+    "Saya membangun aplikasi web penuh: basis data di sisi server, lalu antarmuka yang saya uji sendiri lewat peramban. Satu di antaranya sudah berjalan di produksi.",
 };
 
 export type Karya = {
@@ -19,7 +19,7 @@ export type Karya = {
   ringkas: string;
   peran: string;
   tumpukan: string[];
-  bukti: { label: string; nilai: string }[];
+  bukti: { label: string; nilai: string; kode?: boolean }[];
   tautan?: { teks: string; href: string }[];
 };
 
@@ -30,7 +30,7 @@ export const karya: Karya[] = [
     status: "Produksi",
     tahun: "2026",
     ringkas:
-      "Sistem Informasi Bimbingan Konseling untuk SMK. Dibangun ulang dari aplikasi Google Apps Script yang berjalan di Google Sheets menjadi aplikasi fullstack Next.js dengan PostgreSQL. Enam peran pengguna, jejak audit untuk setiap penulisan data, dan mesin PDF yang mencetak dokumen kertas F4.",
+      "Sistem bimbingan konseling untuk SMK, saya bangun ulang dari Google Apps Script menjadi Next.js dan PostgreSQL. Enam peran berbagi satu basis data yang mencatat setiap perubahan, dan laporan konselingnya tercetak di kertas F4.",
     peran: "Perancang dan pembangun penuh",
     tumpukan: ["Next.js 16", "TypeScript", "Tailwind", "Prisma", "PostgreSQL", "Supabase"],
     bukti: [
@@ -47,7 +47,7 @@ export const karya: Karya[] = [
     status: "Selesai",
     tahun: "2026",
     ringkas:
-      "Aplikasi manajemen siswa hasil kursus sembilan modul: registrasi dan login, tata letak klien, dasbor berisi grafik, serta CRUD kelas. Dikerjakan mengikuti materi video langkah per langkah, lalu tiap selisih dibuktikan lewat tangkapan layar dari URL yang sudah live.",
+      "Aplikasi manajemen siswa dari kursus sembilan modul. Alur registrasi, login, dasbor grafik, dan CRUD kelas saya kerjakan sendiri, dan tiap modul saya buktikan lewat tangkapan layar dari URL live.",
     peran: "Peserta kursus, pengerjaan mandiri",
     tumpukan: ["React", "Vite", "TypeScript", "Tailwind", "shadcn/ui", "Supabase"],
     bukti: [
@@ -62,12 +62,12 @@ export const karya: Karya[] = [
     status: "Berjalan",
     tahun: "2025",
     ringkas:
-      "Tiru tata letak sebuah situs tanya jawab sekolah menjadi dua aplikasi yang saling terhubung: frontend di Vite dan panel admin di Next.js pada aplikasi akar. Panel admin masuk lewat URL yang diatur lewat variabel lingkungan sehingga keduanya bisa dijalankan bergantian.",
+      "Situs tanya jawab sekolah yang saya tiru menjadi dua aplikasi: frontend di Vite dan panel admin di Next.js. Keduanya saya sambungkan lewat variabel lingkungan.",
     peran: "Pembangun dua sisi (frontend dan admin)",
     tumpukan: ["Next.js", "Vite", "React", "REST"],
     bukti: [
       { label: "Aplikasi", nilai: "2 dalam satu repositori" },
-      { label: "Sambungan", nilai: "VITE_ADMIN_URL" },
+      { label: "Sambungan", nilai: "VITE_ADMIN_URL", kode: true },
     ],
   },
 ];
@@ -107,13 +107,13 @@ export const langkah = [
     waktu: "2026",
     judul: "BK Telsa naik ke produksi",
     tubuh:
-      "Aplikasi bimbingan konseling selesai dibangun sampai gelombang ketiga dan dipasang di Vercel dengan basis data Supabase yang hidup.",
+      "Saya menyelesaikan aplikasi bimbingan konseling sampai gelombang ketiga, lalu memasangnya di Vercel dengan basis data Supabase yang hidup.",
   },
   {
     waktu: "2026",
     judul: "Kursus fullstack sembilan modul",
     tubuh:
-      "Dari nol sampai dasbor dan CRUD kelas. Setiap modul dibuktikan dengan tangkapan layar dari URL live, bukan dari dugaan.",
+      "Dari nol sampai dasbor dan CRUD kelas. Setiap modul saya buktikan dengan tangkapan layar dari URL live saat aplikasi sudah terpasang di Vercel.",
   },
   {
     waktu: "2026",

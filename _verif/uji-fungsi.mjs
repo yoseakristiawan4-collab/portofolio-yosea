@@ -72,14 +72,35 @@ cek("label berubah jadi Terang", (await page.evaluate(() => document.querySelect
 await page.reload({ waitUntil: "load" });
 cek("gelap bertahan setelah muat ulang", await page.evaluate(() => document.documentElement.classList.contains("dark")));
 
-// teks gelap di atas tile putih tidak boleh ikut membalik
+// tile monogram tidak boleh putih murni di gelap, dan teksnya tetap terbaca
 cek(
-  "tile inisial tetap terbaca di tema gelap",
+  "tile monogram tidak putih murni di tema gelap",
   await page.evaluate(() => {
-    const s = getComputedStyle(document.querySelector("header .bg-white"));
-    return parseFloat(s.color.split("(")[1]) < 120;
+    const s = getComputedStyle(document.querySelector("header .tile-yk"));
+    const [r, g, b] = s.backgroundColor.match(/\d+/g).map(Number);
+    return !(r >= 250 && g >= 250 && b >= 250);
   }),
-  await page.evaluate(() => getComputedStyle(document.querySelector("header .bg-white")).color),
+  await page.evaluate(() => getComputedStyle(document.querySelector("header .tile-yk")).backgroundColor),
+);
+cek(
+  "teks tile monogram kontras >= 7:1 di tema gelap",
+  await page.evaluate(() => {
+    const s = getComputedStyle(document.querySelector("header .tile-yk"));
+    const rgb = (v) => v.match(/\d+/g).slice(0, 3).map(Number);
+    const lum = (c) => {
+      const k = c.map((x) => x / 255).map((x) => (x <= 0.04045 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4));
+      return 0.2126 * k[0] + 0.7152 * k[1] + 0.0722 * k[2];
+    };
+    const [a, b] = [lum(rgb(s.color)), lum(rgb(s.backgroundColor))].sort((m, n) => n - m);
+    return (a + 0.05) / (b + 0.05) >= 7;
+  }),
+);
+
+// entitas yang tidak dikenali JSX akan tercetak apa adanya
+cek(
+  "tidak ada entitas HTML yang gagal ter-render",
+  await page.evaluate(() => !/[&][a-zA-Z][a-zA-Z0-9]{1,12};/.test(document.body.innerText)),
+  await page.evaluate(() => (document.body.innerText.match(/[&][a-zA-Z][a-zA-Z0-9]{1,12};/g) ?? []).slice(0, 3).join(" ")),
 );
 
 await page.click('button[aria-label*="tampilan"]');
@@ -162,31 +183,65 @@ await page.evaluate(() => {
 });
 cek("animasi float berjalan", await page.evaluate(() => getComputedStyle(document.querySelector(".adegan-dalam")).animationName === "melayang"));
 
-// ── 3. muncul saat digulir ─────────────────────────────────────
-console.log("[gulir]");
-cek("belum semua terlihat saat di atas", await page.evaluate(() => document.querySelectorAll('.naik[data-kelihatan="false"]').length > 0));
-await page.evaluate(async () => {
-  for (let y = 0; y <= document.body.scrollHeight; y += 300) {
-    window.scrollTo(0, y);
-    await new Promise((r) => setTimeout(r, 60));
-  }
-});
+const piringanDiam = await page.evaluate(
+  () => getComputedStyle(document.querySelector(".adegan-dalam"), "::before").backgroundColor,
+);
+cek("piringan hover tidak terlihat saat diam", piringanDiam === "rgba(0, 0, 0, 0)", piringanDiam);
+await page.hover(".adegan");
 await new Promise((r) => setTimeout(r, 400));
 cek(
-  "semua bagian sudah naik setelah digulir",
-  (await page.evaluate(() => document.querySelectorAll('.naik[data-kelihatan="true"]').length)) ===
-    (await page.evaluate(() => document.querySelectorAll(".naik").length)),
-  await page.evaluate(() => `${document.querySelectorAll('.naik[data-kelihatan="true"]').length}/${document.querySelectorAll(".naik").length}`),
+  "piringan muncul saat kursor di atas adegan",
+  await page.evaluate(
+    () => getComputedStyle(document.querySelector(".adegan-dalam"), "::before").backgroundColor !== "rgba(0, 0, 0, 0)",
+  ),
+  await page.evaluate(
+    () => getComputedStyle(document.querySelector(".adegan-dalam"), "::before").backgroundColor,
+  ),
 );
-cek("naik tidak mengubah opacity (bukan fade)", await page.evaluate(() => getComputedStyle(document.querySelector(".naik")).opacity === "1"));
+await page.mouse.move(5, 5);
 
-// ── 4. tautan aktif ────────────────────────────────────────────
-console.log("[tautan aktif]");
-await page.evaluate(() => document.getElementById("karya").scrollIntoView());
-await new Promise((r) => setTimeout(r, 500));
+// ── 3. tanpa trik gulir ────────────────────────────────────────
+console.log("[gulir]");
 cek(
-  "nav menandai bagian Karya",
-  await page.evaluate(() => Boolean(document.querySelector('nav a[href="#karya"][data-aktif="true"]'))),
+  "tidak ada reveal saat gulir",
+  await page.evaluate(() => document.querySelectorAll(".naik").length === 0),
+);
+cek(
+  "semua bagian sudah terlihat sejak awal",
+  await page.evaluate(() =>
+    [...document.querySelectorAll("main section, main section *")]
+      .filter((e) => !e.closest(".adegan"))
+      .every((e) => getComputedStyle(e).opacity === "1"),
+  ),
+);
+cek(
+  "gulir bawaan peramban (tanpa smooth scroll)",
+  await page.evaluate(() => getComputedStyle(document.documentElement).scrollBehavior === "auto"),
+  await page.evaluate(() => getComputedStyle(document.documentElement).scrollBehavior),
+);
+
+// ── 4. header tetap, tanpa scroll-spy ─────────────────────────
+console.log("[header]");
+cek(
+  "tidak ada penanda bagian aktif",
+  await page.evaluate(() => document.querySelectorAll("[data-aktif]").length === 0),
+);
+const tinggiAwal = await page.evaluate(() => document.querySelector("header").getBoundingClientRect().height);
+await page.evaluate(() => document.getElementById("karya").scrollIntoView());
+await new Promise((r) => setTimeout(r, 400));
+const tinggiSesudah = await page.evaluate(() => document.querySelector("header").getBoundingClientRect().height);
+cek(
+  "tinggi header tidak berubah saat digulir",
+  Math.abs(tinggiSesudah - tinggiAwal) < 1,
+  `${tinggiAwal}→${tinggiSesudah}`,
+);
+cek(
+  "judul bagian tidak tertutup header",
+  await page.evaluate(() => {
+    const h = document.querySelector("header").getBoundingClientRect().height;
+    const s = document.getElementById("karya").getBoundingClientRect();
+    return s.top >= h - 2;
+  }),
 );
 
 // ── 5. menu mobile ─────────────────────────────────────────────
@@ -206,6 +261,18 @@ cek("tombol menu terlihat di 390px", await page.evaluate((s) => {
   const b = document.querySelector(s);
   return b && b.getBoundingClientRect().width > 0;
 }, tombolMenu));
+cek(
+  "sampul muat di satu layar 390x844",
+  await page.evaluate(() => {
+    const nav = document.querySelector("header").getBoundingClientRect().height;
+    const s = document.querySelector(".sampul").getBoundingClientRect().height;
+    return s <= innerHeight - nav + 1;
+  }),
+  await page.evaluate(() => {
+    const nav = Math.round(document.querySelector("header").getBoundingClientRect().height);
+    return `${Math.round(document.querySelector(".sampul").getBoundingClientRect().height)} dari ${innerHeight - nav}`;
+  }),
+);
 cek("menu tertutup semula", (await page.$("#menu-mob")) === null);
 await page.click('button[aria-controls="menu-mob"]');
 cek(
@@ -255,8 +322,40 @@ cek(
   await page.evaluate(() => getComputedStyle(document.querySelector(".adegan-dalam")).animationName === "none"),
 );
 cek(
-  "tidak ada pergeseran saat muncul",
-  await page.evaluate(() => getComputedStyle(document.querySelector(".naik")).transform === "none"),
+  "kartu tidak punya transisi saat gerak dikurangi",
+  await page.evaluate(() => {
+    const k = document.querySelector(".kartu");
+    return getComputedStyle(k).transitionDuration === "0s";
+  }),
+  await page.evaluate(() => getComputedStyle(document.querySelector(".kartu")).transitionDuration),
+);
+
+// ── 8. kartu: diam = garis solid, melayang = 2px ───────────────
+console.log("[kartu]");
+await page.emulateMediaFeatures([{ name: "prefers-reduced-motion", value: "no-preference" }]);
+await page.goto(URL_APP, { waitUntil: "load" });
+await page.evaluate(() => document.getElementById("karya").scrollIntoView());
+const kartu = await page.$(".kartu-angkat");
+const diamKartu = await page.evaluate(() => {
+  const s = getComputedStyle(document.querySelector(".kartu-angkat"));
+  return { bayangan: s.boxShadow, naik: s.transform };
+});
+cek(
+  "bayangan saat diam hanya garis solid",
+  /^rgba?\([\d.,\s]+\)\s+0px 0px 0px 1px$/.test(diamKartu.bayangan),
+  diamKartu.bayangan,
+);
+cek("kartu tidak melayang saat diam", diamKartu.naik === "none", diamKartu.naik);
+await kartu.hover();
+await new Promise((r) => setTimeout(r, 300));
+cek(
+  "kartu naik 2px saat disentuh kursor",
+  await page.evaluate(() => {
+    const t = getComputedStyle(document.querySelector(".kartu-angkat")).transform;
+    const m = t.match(/matrix\(1, 0, 0, 1, ([-\d.]+), ([-\d.]+)\)/);
+    return m && Math.abs(parseFloat(m[2]) - -2) < 0.6;
+  }),
+  await page.evaluate(() => getComputedStyle(document.querySelector(".kartu-angkat")).transform),
 );
 
 // ── 8. tidak ada galat runtime ─────────────────────────────────

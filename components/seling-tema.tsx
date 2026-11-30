@@ -32,10 +32,10 @@ export default function SelingTema() {
     <button
       type="button"
       onClick={ganti}
-      className="tautan-garis font-mono text-label tracking-[0.16em] uppercase text-ink"
+      className="tautan-garis inline-flex min-h-11 cursor-pointer items-center font-mono text-label text-ink"
       aria-label={tema === "gelap" ? "Pakai tampilan terang" : "Pakai tampilan gelap"}
     >
-      {tema === "gelap" ? "Terang" : "Gelap"}
+      <span className="tautan-garis">{tema === "gelap" ? "Terang" : "Gelap"}</span>
     </button>
   );
 }

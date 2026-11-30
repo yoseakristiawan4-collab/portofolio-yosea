@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import SelingTema from "./seling-tema";
 import { identitas } from "@/lib/konten";
 
@@ -12,55 +12,23 @@ const menu = [
 ];
 
 export default function Kepala() {
-  const [aktif, setAktif] = useState("");
   const [buka, setBuka] = useState(false);
-  const [mengecil, setMengecil] = useState(false);
-
-  useEffect(() => {
-    const pengamat = new IntersectionObserver(
-      (masukan) => {
-        const tampak = masukan
-          .filter((m) => m.isIntersecting)
-          .sort((a, b) => b.intersectionRatio - a.intersectionRatio)[0];
-        if (tampak) setAktif(tampak.target.id);
-      },
-      { rootMargin: "-45% 0px -45% 0px", threshold: [0, 0.25, 0.5] },
-    );
-    for (const m of menu) {
-      const el = document.getElementById(m.id);
-      if (el) pengamat.observe(el);
-    }
-    return () => pengamat.disconnect();
-  }, []);
-
-  useEffect(() => {
-    const padaScroll = () => setMengecil(window.scrollY > 24);
-    padaScroll();
-    addEventListener("scroll", padaScroll, { passive: true });
-    return () => removeEventListener("scroll", padaScroll);
-  }, []);
 
   return (
-    <header
-      className={`sticky top-0 z-50 border-b bg-paper transition-[box-shadow,padding] duration-200 ${
-        mengecil ? "shadow-[0_10px_24px_-22px_rgba(18,32,58,0.8)]" : ""
-      }`}
-    >
-      <div className="mx-auto flex w-full max-w-6xl items-center justify-between gap-4 px-6 py-4 lg:px-8">
+    <header className="sticky top-0 z-50 h-[var(--nav-tinggi)] bg-paper shadow-[0_1px_0_var(--line)]">
+      <div className="wadah flex h-full items-center justify-between gap-6">
         <a href="#atas" className="flex items-center gap-3 no-underline">
           <span
             aria-hidden
-            className="grid h-9 w-9 shrink-0 place-items-center rounded-[3px] bg-white text-[0.8125rem] font-semibold tracking-tight text-[#16294c] shadow-[inset_0_0_0_2px_#16294c]"
+            className="tile-yk h-9 w-9 shrink-0 text-label font-medium tracking-tight"
           >
             {identitas.inisial}
           </span>
           <span className="leading-tight">
-            <span className="block font-display text-[1.0625rem] font-semibold text-ink">
+            <span className="block font-display text-[1.0625rem] font-medium text-ink">
               {identitas.nama}
             </span>
-            <span className="block font-mono text-label uppercase tracking-[0.16em] text-faint">
-              {identitas.peran}
-            </span>
+            <span className="block text-label text-faint">{identitas.peran}</span>
           </span>
         </a>
 
@@ -69,8 +37,7 @@ export default function Kepala() {
             <a
               key={m.id}
               href={`#${m.id}`}
-              data-aktif={aktif === m.id}
-              className="tautan-garis text-caption font-semibold text-ink no-underline"
+              className="tautan-garis text-caption font-medium text-ink"
             >
               {m.teks}
             </a>
@@ -87,11 +54,9 @@ export default function Kepala() {
             onClick={() => setBuka((s) => !s)}
             aria-expanded={buka}
             aria-controls="menu-mob"
-            className="btn btn-garis px-3"
+            className="btn btn-garis !min-h-11 px-3"
           >
-            <span className="font-mono text-label uppercase tracking-[0.14em]">
-              {buka ? "Tutup" : "Menu"}
-            </span>
+            <span className="text-label">{buka ? "Tutup" : "Menu"}</span>
           </button>
         </div>
       </div>
@@ -100,15 +65,15 @@ export default function Kepala() {
         <nav
           id="menu-mob"
           aria-label="Bagian halaman (mobile)"
-          className="border-t bg-surface px-6 pb-6 pt-2 md:hidden"
+          className="absolute inset-x-0 top-full bg-paper py-6 shadow-[0_1px_0_var(--line)] md:hidden"
         >
-          <ul className="m-0 list-none p-0">
+          <ul className="wadah m-0 list-none p-0">
             {menu.map((m) => (
-              <li key={m.id} className="border-b border-line last:border-0">
+              <li key={m.id}>
                 <a
                   href={`#${m.id}`}
                   onClick={() => setBuka(false)}
-                  className="block py-3 text-body font-semibold text-ink no-underline"
+                  className="block py-3 text-body font-medium text-ink no-underline"
                 >
                   {m.teks}
                 </a>

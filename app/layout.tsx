@@ -6,13 +6,14 @@ import { identitas } from "@/lib/konten";
 const fraunces = Fraunces({
   variable: "--font-fraunces",
   subsets: ["latin"],
-  weight: ["400", "500", "600", "700"],
+  weight: ["400", "500"],
   display: "swap",
 });
 
 const publicSans = Public_Sans({
   variable: "--font-public",
   subsets: ["latin"],
+  weight: ["400", "500"],
   display: "swap",
 });
 

@@ -36,58 +36,52 @@ export default function Kontak() {
   }
 
   const kelasBidang =
-    "w-full min-h-[42px] rounded-[3px] border border-line bg-surface px-3 text-body text-ink transition-[border-color,box-shadow] duration-150 placeholder:text-faint hover:border-line-strong";
+    "w-full min-h-[44px] rounded-[3px] border border-line bg-paper px-3 text-body text-ink transition-[border-color] duration-150 placeholder:text-faint hover:border-line-strong";
+
+  const kelasLabel = "text-label font-medium text-muted";
 
   return (
-    <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)] lg:gap-16">
-      <div>
-        <p className="m-0 text-lead text-muted">
-          Tertarik kerja sama, tugas bersama, atau perlu orang yang memahami aplikasi sekolahmu
-          sendiri? Kirim pesan.
+    <div className="grid gap-16 lg:grid-cols-12 lg:gap-0">
+      <div className="min-w-0 lg:col-span-5">
+        <p className="m-0 max-w-md text-lead text-muted">
+          Tulis pesan kalau kamu butuh orang yang paham aplikasi sekolah, atau ingin mengerjakan
+          tugas bersama. Saya balas lewat email.
         </p>
-        <dl className="m-0 mt-8 grid gap-4 text-caption">
-          <div className="flex flex-wrap items-baseline gap-x-3">
-            <dt className="font-mono text-label uppercase tracking-[0.16em] text-faint w-20">
-              Email
-            </dt>
+        <dl className="m-0 mt-10 grid gap-5 text-caption">
+          <div className="flex flex-wrap items-baseline gap-x-4">
+            <dt className={`w-20 ${kelasLabel}`}>Email</dt>
             <dd className="m-0">
-              <a href={`mailto:${identitas.email}`} className="tautan-garis font-semibold text-ink">
+              <a href={`mailto:${identitas.email}`} className="tautan-garis font-medium text-ink">
                 {identitas.email}
               </a>
             </dd>
           </div>
-          <div className="flex flex-wrap items-baseline gap-x-3">
-            <dt className="font-mono text-label uppercase tracking-[0.16em] text-faint w-20">
-              GitHub
-            </dt>
+          <div className="flex flex-wrap items-baseline gap-x-4">
+            <dt className={`w-20 ${kelasLabel}`}>GitHub</dt>
             <dd className="m-0">
               <a
                 href={identitas.github}
                 target="_blank"
                 rel="noreferrer"
-                className="tautan-garis font-semibold text-ink"
+                className="tautan-garis font-medium text-ink"
               >
                 {identitas.github.replace("https://", "")}
               </a>
             </dd>
           </div>
-          <div className="flex flex-wrap items-baseline gap-x-3">
-            <dt className="font-mono text-label uppercase tracking-[0.16em] text-faint w-20">
-              Sekolah
-            </dt>
-            <dd className="m-0 max-w-sm text-balance font-semibold text-ink">
+          <div className="flex flex-wrap items-baseline gap-x-4">
+            <dt className={`w-20 ${kelasLabel}`}>Sekolah</dt>
+            <dd className="m-0 max-w-sm text-balance font-medium text-ink">
               {identitas.sekolah}, {identitas.kelas}
             </dd>
           </div>
         </dl>
       </div>
 
-      <form onSubmit={kirim} noValidate className="kartu p-6 sm:p-8">
-        <div className="grid gap-5">
+      <form onSubmit={kirim} noValidate className="kartu p-8 sm:p-10 lg:col-span-6 lg:col-start-7">
+        <div className="grid gap-6">
           <label className="grid gap-2">
-            <span className="font-mono text-label uppercase tracking-[0.16em] text-gold-ink">
-              Nama
-            </span>
+            <span className={kelasLabel}>Nama</span>
             <input
               className={kelasBidang}
               value={nilai.nama}
@@ -95,13 +89,11 @@ export default function Kontak() {
               aria-invalid={Boolean(galat.nama)}
               placeholder="Nama kamu"
             />
-            {galat.nama && <span role="alert" className="text-caption text-gold-ink">{galat.nama}</span>}
+            {galat.nama && <span role="alert" className="text-caption text-ink">{galat.nama}</span>}
           </label>
 
           <label className="grid gap-2">
-            <span className="font-mono text-label uppercase tracking-[0.16em] text-gold-ink">
-              Email
-            </span>
+            <span className={kelasLabel}>Email</span>
             <input
               className={kelasBidang}
               type="email"
@@ -110,13 +102,11 @@ export default function Kontak() {
               aria-invalid={Boolean(galat.email)}
               placeholder="nama@surel.com"
             />
-            {galat.email && <span role="alert" className="text-caption text-gold-ink">{galat.email}</span>}
+            {galat.email && <span role="alert" className="text-caption text-ink">{galat.email}</span>}
           </label>
 
           <label className="grid gap-2">
-            <span className="font-mono text-label uppercase tracking-[0.16em] text-gold-ink">
-              Pesan
-            </span>
+            <span className={kelasLabel}>Pesan</span>
             <textarea
               className={`${kelasBidang} min-h-28 resize-y py-3`}
               value={nilai.pesan}
@@ -124,10 +114,10 @@ export default function Kontak() {
               aria-invalid={Boolean(galat.pesan)}
               placeholder="Butuh apa, dan kapan tenggatnya?"
             />
-            {galat.pesan && <span role="alert" className="text-caption text-gold-ink">{galat.pesan}</span>}
+            {galat.pesan && <span role="alert" className="text-caption text-ink">{galat.pesan}</span>}
           </label>
 
-          <div className="flex flex-wrap items-center gap-4">
+          <div className="flex flex-wrap items-center gap-6">
             {tautan ? (
               <a href={tautan} data-uji="tautan-email" className="btn btn-utama">
                 Buka aplikasi email
