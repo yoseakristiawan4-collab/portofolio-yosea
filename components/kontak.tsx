@@ -1,15 +1,18 @@
 "use client";
 
-import { useState, type FormEvent } from "react";
+import { useState } from "react";
 import { identitas } from "@/lib/konten";
 
 type Galat = { nama?: string; email?: string; pesan?: string };
+type Status = "diam" | "mengirim" | "sukses" | "galat";
 
 const polEmail = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 
 export default function Kontak() {
-  const [nilai, setNilai] = useState({ nama: "", email: "", pesan: "" });
+  const [nilai, setNilai] = useState({ nama: "", email: "", pesan: "", situs: "" });
   const [galat, setGalat] = useState<Galat>({});
+  const [status, setStatus] = useState<Status>("diam");
+  const [pesanServer, setPesanServer] = useState("");
   const [tautan, setTautan] = useState("");
 
   function periksa(v: typeof nilai): Galat {
@@ -20,19 +23,61 @@ export default function Kontak() {
     return g;
   }
 
-  function kirim(e: FormEvent) {
-    e.preventDefault();
+  function tautanEmail(v: typeof nilai) {
+    const subjek = `Pesan portofolio dari ${v.nama.trim()}`;
+    const badan = `${v.pesan.trim()}\n\nBalas ke: ${v.email.trim()}`;
+    return `mailto:${identitas.email}?subject=${encodeURIComponent(subjek)}&body=${encodeURIComponent(badan)}`;
+  }
+
+  async function kirim(e?: { preventDefault(): void }) {
+    e?.preventDefault();
     const g = periksa(nilai);
     setGalat(g);
     if (Object.keys(g).length) {
+      setStatus("diam");
+      setPesanServer("");
       setTautan("");
       return;
     }
-    const subjek = `Pesan portofolio dari ${nilai.nama.trim()}`;
-    const badan = `${nilai.pesan.trim()}\n\nBalas ke: ${nilai.email.trim()}`;
-    setTautan(
-      `mailto:${identitas.email}?subject=${encodeURIComponent(subjek)}&body=${encodeURIComponent(badan)}`,
-    );
+
+    setStatus("mengirim");
+    setPesanServer("");
+    try {
+      const respons = await fetch("/api/pesan", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({
+          nama: nilai.nama,
+          email: nilai.email,
+          isi: nilai.pesan,
+          situs: nilai.situs,
+        }),
+      });
+      const hasil = (await respons.json()) as {
+        success: boolean;
+        error?: { code: string; message: string; details: { bidang: string; pesan: string }[] | null };
+      };
+      if (!hasil.success) {
+        const rincian = hasil.error?.details ?? [];
+        if (rincian.length) {
+          const peta: Record<string, keyof Galat> = { nama: "nama", email: "email", isi: "pesan" };
+          const baru: Galat = {};
+          for (const r of rincian) {
+            const kunci = peta[r.bidang];
+            if (kunci) baru[kunci] = r.pesan;
+          }
+          setGalat(baru);
+        }
+        setStatus("galat");
+        setPesanServer(hasil.error?.message ?? "Pesan gagal dikirim.");
+        return;
+      }
+      setTautan(tautanEmail(nilai));
+      setStatus("sukses");
+    } catch {
+      setStatus("galat");
+      setPesanServer("Koneksi ke server gagal. Periksa jaringan lalu coba lagi.");
+    }
   }
 
   const kelasBidang =
@@ -117,24 +162,50 @@ export default function Kontak() {
             {galat.pesan && <span role="alert" className="text-caption text-ink">{galat.pesan}</span>}
           </label>
 
+          {/* Umpan bot: kolom ini tidak pernah terlihat di layar. */}
+          <input
+            aria-hidden
+            tabIndex={-1}
+            autoComplete="off"
+            className="sr-only"
+            value={nilai.situs}
+            onChange={(e) => setNilai({ ...nilai, situs: e.target.value })}
+          />
+
           <div className="flex flex-wrap items-center gap-6">
-            {tautan ? (
+            {status === "sukses" ? (
               <a href={tautan} data-uji="tautan-email" className="btn btn-utama">
                 Buka aplikasi email
                 <span aria-hidden>&rarr;</span>
               </a>
             ) : (
-              <button type="submit" className="btn btn-utama">
-                Susun email
+              <button
+                type="submit"
+                className="btn btn-utama disabled:cursor-not-allowed disabled:opacity-60"
+                disabled={status === "mengirim"}
+                aria-busy={status === "mengirim"}
+                data-uji="kirim"
+              >
+                {status === "mengirim" ? "Mengirim" : "Susun email"}
                 <span aria-hidden>&rarr;</span>
               </button>
             )}
-            <p className="m-0 max-w-xs text-caption text-faint">
-              {tautan
-                ? "Pesan kamu sudah tersusun. Tautan di samping membuka aplikasi email kamu, dan tidak ada server yang menyimpannya."
-                : "Tidak ada server yang menyimpan pesan ini. Setelah valid, tombol berubah menjadi tautan yang membuka aplikasi email kamu."}
-            </p>
+            {status === "galat" && (
+              <button type="button" className="btn btn-garis" onClick={kirim}>
+                Coba lagi
+              </button>
+            )}
           </div>
+
+          <p aria-live="polite" className="m-0 max-w-xs text-caption text-faint" data-uji="status">
+            {status === "mengirim"
+              ? "Pesan dikirim ke server."
+              : status === "sukses"
+                ? "Pesan kamu tercatat di server dan sudah tersusun. Tautan di atas membuka aplikasi email kamu."
+                : status === "galat"
+                  ? pesanServer
+                  : "Pesan juga tersimpan di server situs ini, bukan hanya di aplikasi email kamu."}
+          </p>
         </div>
       </form>
     </div>

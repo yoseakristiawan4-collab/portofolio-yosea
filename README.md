@@ -1,36 +1,80 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Portofolio Yosea Kristiawan
 
-## Getting Started
+Situs portofolio satu halaman: Next.js 16 App Router, TypeScript strict, Tailwind CSS 4, dan satu
+endpoint pesan untuk form kontak. Isi karya diambil dari proyek nyata (BK Telsa, SIA Manajemen Siswa,
+AskTunas) sehingga tidak ada teks contoh.
 
-First, run the development server:
+## Menjalankan
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+npm install
+npm run dev            # http://localhost:3000
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Build dan jalankan seperti produksi:
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+```bash
+npm run build
+npm run start         # http://localhost:3000
+```
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+Tanpa variabel lingkungan apa pun situs sudah jalan; pesan dari form masuk ke memori proses dan hilang
+saat server berhenti. Untuk menyimpan pesan ke PostgreSQL:
 
-## Learn More
+```bash
+copy .env.example .env.local   # lalu isi DATABASE_URL
+psql "$DATABASE_URL" -f db/001-pesan.sql
+```
 
-To learn more about Next.js, take a look at the following resources:
+## Struktur
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+```
+app/
+  page.tsx              enam bagian satu layar
+  globals.css           token warna, tipe, jarak, gerak + komponen (.btn .kartu .tile-yk .adegan)
+  api/pesan/route.ts    controller: baca request, panggil servis, format JSON
+components/
+  kepala.tsx  kontak.tsx  seling-tema.tsx
+lib/
+  konten.ts            satu-satunya tempat isi teks dan angka karya
+  env.ts               validasi variabel lingkungan
+  pesan/
+    skema.ts    sanitasi + aturan zod
+    servis.ts   alur bisnis: batas laju, validasi, umpan bot
+    repositori.ts  driver memori dan driver PostgreSQL
+    batas.ts    hitungan permintaan per alamat
+    galat.ts    kelas galat + pembungkus respons
+db/001-pesan.sql       tabel pesan dan index
+_verif/                suite verifikasi (lihat bawah)
+```
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## Kontrak API
 
-## Deploy on Vercel
+`POST /api/pesan` dengan body JSON `{ nama, email, isi, situs }`. Kolom `situs` adalah umpan bot:
+diisi = ditolak.
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+| Keadaan | Status | Bentuk respons |
+| --- | --- | --- |
+| Pesan diterima | `201` | `{ success: true, data: { id, nama, email, dibuat } }` |
+| Isian tidak sah | `422` | `{ success: false, error: { code: "VALIDASI_GAGAL", message, details: [{ bidang, pesan }] } }` |
+| Umpan bot terisi | `400` | `{ success: false, error: { code: "DITOLAK", ... } }` |
+| Lebih dari 5 pesan per 15 menit per alamat | `429` | `{ success: false, error: { code: "TERLALU_SERING", ... } }` |
+| Metode selain POST | `405` | ditangani Next.js |
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Batas laju dihitung di dalam proses, jadi tiap instans serverless punya hitungannya sendiri.
+
+## Verifikasi
+
+Ketiga skrip ini memakai Chrome yang terpasang lewat CDP, dan butuh server produksi hidup di port 3311:
+
+```bash
+npx next start -p 3311
+node _verif/uji-fungsi.mjs       # 60 periksa: tema, hero 3D, menu, form, kontrak API, reduced motion
+node _verif/ukur-tampilan.mjs    # 4 lebar x 2 tema: luber, teks kecil, kontras, permukaan putih, cakupan emas
+node _verif/ambil-bagian.mjs     # tangkapan per bagian ke _verif/bagian/ untuk dinilai dengan mata
+```
+
+Hasil terakhir: 60 lulus / 0 gagal, delapan baris tampilan nol semua, cakupan warna emas 0,02–0,05%.
+
+Aturan kerja dan titik temunya dengan gaya desain yang dipakai ada di `AGENTS.md` dan
+`.qoder/rules/engineering-standards.md`.

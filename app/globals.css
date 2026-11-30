@@ -280,6 +280,11 @@
   color: var(--tinta-samar);
 }
 
+/* angka harus sejajar di kolom laporan */
+.angka {
+  font-variant-numeric: tabular-nums;
+}
+
 /* monogram: dipakai header dan adegan 3D, warnya tidak ikut membalik */
 .tile-yk {
   display: grid;

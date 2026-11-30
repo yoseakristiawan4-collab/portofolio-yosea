@@ -128,7 +128,7 @@ export default function Rumah() {
                         <div key={b.label} className="min-w-0">
                           <dt className="text-label text-faint">{b.label}</dt>
                           <dd
-                            className={`m-0 mt-1 ${
+                            className={`m-0 mt-1 angka ${
                               b.kode
                                 ? "font-mono text-caption text-ink"
                                 : "font-display text-[1.125rem] font-medium"

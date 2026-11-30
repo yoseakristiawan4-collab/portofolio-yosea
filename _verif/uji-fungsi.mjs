@@ -308,10 +308,19 @@ cek("email salah masih ditolak", (await page.$('form [data-uji="tautan-email"]')
 await bidang[1].click({ clickCount: 3 });
 await bidang[1].type("yoseakristiawan@gmail.com");
 await page.click('button[type="submit"]');
+await page
+  .waitForSelector('form [data-uji="tautan-email"]', { timeout: 4000 })
+  .catch(() => {});
 const href = await page.evaluate(() => document.querySelector('form [data-uji="tautan-email"]')?.href ?? "");
 cek("valid → tautan mailto muncul", href.startsWith("mailto:yoseakristiawan@gmail.com"), href.slice(0, 64));
 cek("subject terisi", decodeURIComponent(href).includes("Pesan portofolio dari Yosea Kristiawan"));
 cek("isi pesan ikut terbawa", decodeURIComponent(href).includes("proyek web sekolah"));
+cek(
+  "status form berubah jadi sukses",
+  (await page.evaluate(() => document.querySelector('form [data-uji="status"]')?.textContent ?? "")).includes(
+    "tercatat di server",
+  ),
+);
 
 // ── 7. hormati prefers-reduced-motion ──────────────────────────
 console.log("[reduced motion]");
@@ -358,7 +367,81 @@ cek(
   await page.evaluate(() => getComputedStyle(document.querySelector(".kartu-angkat")).transform),
 );
 
-// ── 8. tidak ada galat runtime ─────────────────────────────────
+// ── 9. kontrak API pesan ───────────────────────────────────────
+// Kunci x-forwarded-for dibuat acak tiap jalan supaya jendela batas 15 menit dari
+// suite sebelumnya tidak membuat periksa ini gagal.
+console.log("[api pesan]");
+const ENDPOIN = `http://127.0.0.1:${PORT}/api/pesan`;
+const oktafAcak = 100 + Math.floor(Math.random() * 900);
+const kunci = (nomor) => `203.0.${oktafAcak}.${nomor}`;
+
+async function pos(badan, kunci) {
+  const respons = await fetch(ENDPOIN, {
+    method: "POST",
+    headers: { "content-type": "application/json", "x-forwarded-for": kunci },
+    body: JSON.stringify(badan),
+  });
+  return { status: respons.status, body: await respons.json() };
+}
+
+const baik = await pos(
+  { nama: "  Yosea   Kristiawan ", email: "Yosea@Gmail.COM", isi: "Uji kontrak api portofolio." },
+  kunci(1),
+);
+cek("valid → 201", baik.status === 201, JSON.stringify(baik.body).slice(0, 70));
+cek(
+  "sukses memakai pembungkus { success, data }",
+  baik.body.success === true && typeof baik.body.data?.id === "string",
+);
+cek(
+  "input dibersihkan di server (spasi rata, email huruf kecil)",
+  baik.body.data?.nama === "Yosea Kristiawan" && baik.body.data?.email === "yosea@gmail.com",
+  JSON.stringify(baik.body.data ?? {}),
+);
+
+const jelek = await pos({ nama: "Y", email: "bukan-email", isi: "pendek" }, kunci(2));
+cek("invalid → 422", jelek.status === 422, JSON.stringify(jelek.body).slice(0, 90));
+cek(
+  "galat memakai pembungkus { success:false, error:{ code, message, details } }",
+  jelek.body.success === false &&
+    jelek.body.error?.code === "VALIDASI_GAGAL" &&
+    Array.isArray(jelek.body.error?.details) &&
+    jelek.body.error.details.length >= 2,
+);
+cek(
+  "tidak ada tumpukan galat internal yang bocor",
+  !JSON.stringify(jelek.body).includes("at Object.") && !JSON.stringify(jelek.body).includes("node_modules"),
+);
+
+const umpan = await pos(
+  { nama: "Bot", email: "bot@surel.com", isi: "Pesan otomatis dari skrip.", situs: "http://spam.example" },
+  kunci(3),
+);
+cek("umpan bot → 400 DITOLAK", umpan.status === 400 && umpan.body.error?.code === "DITOLAK");
+
+const bukanJson = await fetch(ENDPOIN, {
+  method: "POST",
+  headers: { "content-type": "text/plain", "x-forwarded-for": kunci(4) },
+  body: "halo",
+});
+cek("body bukan JSON → 400", bukanJson.status === 400, String(bukanJson.status));
+
+const metodeSalah = await fetch(ENDPOIN, { method: "DELETE", headers: { "x-forwarded-for": kunci(5) } });
+cek("metode tidak didukung → 405", metodeSalah.status === 405, String(metodeSalah.status));
+
+let statusLaju = 0;
+let attempts = 0;
+while (attempts < 8 && statusLaju !== 429) {
+  const hasil = await pos(
+    { nama: "Banjir", email: "banjir@surel.com", isi: "Uji batas laju berulang." },
+    kunci(9),
+  );
+  statusLaju = hasil.status;
+  attempts++;
+}
+cek(`batas laju → 429 setelah ${attempts} permintaan`, statusLaju === 429, String(statusLaju));
+
+// ── 10. tidak ada galat runtime ────────────────────────────────
 console.log("[konsol]");
 cek("nol galat peramban", galatHalaman.length === 0, galatHalaman.slice(0, 2).join(" | "));
 
