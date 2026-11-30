@@ -27,7 +27,7 @@ const plexMono = IBM_Plex_Mono({
 const judul = `${identitas.nama}, ${identitas.peran}`;
 
 export const metadata: Metadata = {
-  metadataBase: new URL("https://yoseakristiawan.vercel.app"),
+  metadataBase: new URL(identitas.situs),
   title: { default: judul, template: `%s ${identitas.nama}` },
   description: identitas.ringkas,
   keywords: ["Yosea Kristiawan", "Web Developer", "PPLG", "Next.js", "Portofolio"],

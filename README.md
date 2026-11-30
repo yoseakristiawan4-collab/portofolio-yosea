@@ -4,6 +4,9 @@ Situs portofolio satu halaman: Next.js 16 App Router, TypeScript strict, Tailwin
 endpoint pesan untuk form kontak. Isi karya diambil dari proyek nyata (BK Telsa, SIA Manajemen Siswa,
 AskTunas) sehingga tidak ada teks contoh.
 
+Situs produksi: <https://portofolio-yosea.vercel.app> — otomatis ter-deploy dari branch `main` lewat
+Vercel. Form kontak memakai penyimpanan memori karena `DATABASE_URL` belum dipasang.
+
 ## Menjalankan
 
 ```bash

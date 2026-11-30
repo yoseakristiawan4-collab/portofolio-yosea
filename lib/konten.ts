@@ -7,6 +7,7 @@ export const identitas = {
   sekolah: "SMK Telekomunikasi Tunas Harapan",
   email: "yoseakristiawan@gmail.com",
   github: "https://github.com/yoseakristiawan4-collab",
+  situs: "https://portofolio-yosea.vercel.app",
   ringkas:
     "Saya membangun aplikasi web penuh: basis data di sisi server, lalu antarmuka yang saya uji sendiri lewat peramban. Satu di antaranya sudah berjalan di produksi.",
 };
