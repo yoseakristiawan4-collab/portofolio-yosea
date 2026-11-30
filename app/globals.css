@@ -531,3 +531,59 @@
     display: none;
   }
 }
+
+/* Di desktop bingkai menyerap sisa tinggi layar pertama: chrome + isi aplikasi
+   terlihat sekaligus, dan bagian bawahnya jatuh pas di lipatan. Crop-nya jadi
+   lebih lebar dari 16:9, tapi kolom tampilannya tetap 1120px jadi teks aplikasinya
+   masih terbaca. */
+@media (min-width: 1024px) {
+  .sampul {
+    display: flex;
+    flex-direction: column;
+    padding-block: 32px 16px;
+  }
+
+  .sampul > .wadah {
+    display: flex;
+    flex: 1;
+    min-height: 0;
+    flex-direction: column;
+  }
+
+  .sampul figure {
+    display: flex;
+    flex: 1;
+    min-height: 0;
+    flex-direction: column;
+    margin-top: 24px;
+  }
+
+  .sampul figcaption {
+    margin-top: 12px;
+  }
+
+  .sampul .peramban {
+    display: flex;
+    flex: 1;
+    min-height: 0;
+    flex-direction: column;
+  }
+
+  .sampul .peramban-layar {
+    position: relative;
+    flex: 1;
+    min-height: 240px;
+    aspect-ratio: auto;
+  }
+
+  /* gambar dilepas dari aliran: kalau tidak, tinggi intrinsiknya (1120/1,6 = 700px)
+     memaksa bingkai tumbuh dan flex tidak pernah punya ruang sisa untuk dibagikan */
+  .sampul .peramban-layar img {
+    position: absolute;
+    inset: 0;
+    /* jendela ~4:1 tidak memuat seluruh sumber 16:10, jadi window-nya digeser supaya
+       logo, nama sekolah, dan kolom email semuanya utuh — tidak ada baris teks yang
+       terbelah di tepi bingkai */
+    object-position: 50% 5%;
+  }
+}

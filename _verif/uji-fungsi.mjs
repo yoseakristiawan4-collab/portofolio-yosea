@@ -168,11 +168,34 @@ cek(
   }),
 );
 cek(
-  "potongan jendela 16:9",
-  Math.abs(jendela.w / jendela.h - 16 / 9) < 0.02,
-  `${Math.round(jendela.w)}x${Math.round(jendela.h)} = ${(jendela.w / jendela.h).toFixed(3)}`,
+  "jendela bingkai mengisi sisa layar pertama, bukan rasio baku",
+  jendela.w / jendela.h > 3 && jendela.w / jendela.h < 5,
+  `${Math.round(jendela.w)}x${Math.round(jendela.h)} = ${(jendela.w / jendela.h).toFixed(2)}`,
 );
-cek("gambar dipotong cover dari tepi atas", jendela.fit === "cover" && jendela.posisi.endsWith("0%"), `${jendela.fit} ${jendela.posisi}`);
+cek(
+  "gambar dipotong cover dan jendela digeser dari tepi atas",
+  jendela.fit === "cover" && !jendela.posisi.endsWith("0%"),
+  `${jendela.fit} ${jendela.posisi}`,
+);
+cek(
+  "seluruh bingkai + keterangannya muat di layar pertama 1440x900",
+  await page.evaluate(() => {
+    const f = document.querySelector(".sampul figure").getBoundingClientRect();
+    return f.bottom <= innerHeight && f.top > 0;
+  }),
+  await page.evaluate(() => {
+    const f = document.querySelector(".sampul figure").getBoundingClientRect();
+    return `bawah ${Math.round(f.bottom)} dari ${innerHeight}`;
+  }),
+);
+cek(
+  "sampul desktop tidak lebih tinggi dari satu layar",
+  await page.evaluate(() => {
+    const s = document.querySelector(".sampul").getBoundingClientRect();
+    const nav = document.querySelector("header").getBoundingClientRect().height;
+    return Math.abs(s.height - (innerHeight - nav)) < 2;
+  }),
+);
 cek("skala tampil cukup besar untuk dibaca", jendela.w >= 900, `${Math.round(jendela.w)}px`);
 await page.hover(".peramban");
 await new Promise((r) => setTimeout(r, 350));
