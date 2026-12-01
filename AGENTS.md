@@ -126,3 +126,7 @@ Yang tidak bertabrakan dan langsung berlaku: strict typing (sudah: `strict: true
 validasi input di server, secrets lewat env, kontrak API + status code, format error seragam,
 mobile-first + bebas gulir horizontal + `focus-visible`, data realistis tanpa placeholder, dan
 verifikasi mandiri lewat build + suite.
+
+Baseline permanen lintas tugas (art direction, anti-AI-slop, clean architecture, siklus
+audit-kritik-polish) hidup di `.qoder/rules/master-standards.md` (`alwaysApply: true`). Berkas itu
+sengaja tidak mengulang tabel di atas: kalau keduanya bertabrakan, baris tabel ini yang menang.
