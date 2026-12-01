@@ -80,11 +80,6 @@ export default function Kontak() {
     }
   }
 
-  const kelasBidang =
-    "w-full min-h-[44px] rounded-[3px] border border-line bg-paper px-3 text-body text-ink transition-[border-color] duration-150 placeholder:text-faint hover:border-line-strong";
-
-  const kelasLabel = "text-label font-medium text-muted";
-
   return (
     <div className="grid gap-12 lg:grid-cols-12 lg:gap-0">
       <div className="min-w-0 lg:col-span-5">
@@ -94,7 +89,7 @@ export default function Kontak() {
         </p>
         <dl className="m-0 mt-8 grid gap-5 text-caption">
           <div className="flex flex-wrap items-baseline gap-x-4">
-            <dt className={`w-20 ${kelasLabel}`}>Email</dt>
+            <dt className="label-bidang w-20">Email</dt>
             <dd className="m-0">
               <a href={`mailto:${identitas.email}`} className="tautan-garis font-medium text-ink">
                 {identitas.email}
@@ -102,7 +97,7 @@ export default function Kontak() {
             </dd>
           </div>
           <div className="flex flex-wrap items-baseline gap-x-4">
-            <dt className={`w-20 ${kelasLabel}`}>GitHub</dt>
+            <dt className="label-bidang w-20">GitHub</dt>
             <dd className="m-0">
               <a
                 href={identitas.github}
@@ -115,7 +110,7 @@ export default function Kontak() {
             </dd>
           </div>
           <div className="flex flex-wrap items-baseline gap-x-4">
-            <dt className={`w-20 ${kelasLabel}`}>Sekolah</dt>
+            <dt className="label-bidang w-20">Sekolah</dt>
             <dd className="m-0 max-w-sm text-balance font-medium text-ink">
               {identitas.sekolah}, {identitas.kelas}
             </dd>
@@ -126,9 +121,9 @@ export default function Kontak() {
       <form onSubmit={kirim} noValidate className="kartu p-8 sm:p-10 lg:col-span-6 lg:col-start-7">
         <div className="grid gap-6">
           <label className="grid gap-2">
-            <span className={kelasLabel}>Nama</span>
+            <span className="label-bidang">Nama</span>
             <input
-              className={kelasBidang}
+              className="bidang"
               value={nilai.nama}
               onChange={(e) => setNilai({ ...nilai, nama: e.target.value })}
               aria-invalid={Boolean(galat.nama)}
@@ -138,9 +133,9 @@ export default function Kontak() {
           </label>
 
           <label className="grid gap-2">
-            <span className={kelasLabel}>Email</span>
+            <span className="label-bidang">Email</span>
             <input
-              className={kelasBidang}
+              className="bidang"
               type="email"
               value={nilai.email}
               onChange={(e) => setNilai({ ...nilai, email: e.target.value })}
@@ -151,9 +146,9 @@ export default function Kontak() {
           </label>
 
           <label className="grid gap-2">
-            <span className={kelasLabel}>Pesan</span>
+            <span className="label-bidang">Pesan</span>
             <textarea
-              className={`${kelasBidang} min-h-28 resize-y py-3`}
+              className="bidang"
               value={nilai.pesan}
               onChange={(e) => setNilai({ ...nilai, pesan: e.target.value })}
               aria-invalid={Boolean(galat.pesan)}

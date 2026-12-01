@@ -7,7 +7,7 @@ import { mkdirSync } from "node:fs";
 const PORT = process.env.PORT_APP ?? "3311";
 const ASAL = process.env.BASE ?? `http://127.0.0.1:${PORT}`;
 const CHROME = "C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe";
-const lebar = [390, 768, 1024, 1440];
+const lebar = [375, 390, 768, 1024, 1440];
 const tema = ["terang", "gelap"];
 mkdirSync("_verif/tampilan", { recursive: true });
 

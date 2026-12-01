@@ -371,10 +371,40 @@ await page.goto(`${URL_APP}#kontak`, { waitUntil: "load" });
 await page.evaluate(() => document.getElementById("kontak").scrollIntoView());
 await new Promise((r) => setTimeout(r, 300));
 
+const gayaDiam = await page.evaluate(() => {
+  const el = document.querySelector("form .bidang");
+  const s = getComputedStyle(el);
+  return { garis: s.borderTopColor, tinggi: Math.round(el.getBoundingClientRect().height) };
+});
 await page.click('button[type="submit"]');
 cek(
   "kosong ditolak dengan 3 pesan",
   (await page.evaluate(() => document.querySelectorAll("form [role=alert]").length)) === 3,
+);
+// garis galat bertransisi 140ms; diukur sebelum rampung akan terbaca sebagai garis diam
+await new Promise((r) => setTimeout(r, 300));
+const gayaGalat = await page.evaluate(() =>
+  [...document.querySelectorAll("form .bidang")].map((e) => {
+    const s = getComputedStyle(e);
+    return {
+      invalid: e.getAttribute("aria-invalid"),
+      garis: s.borderTopColor,
+      tinggi: Math.round(e.getBoundingClientRect().height),
+    };
+  }),
+);
+cek(
+  "primitif .bidang: dua input 44px, textarea 112px",
+  gayaGalat.length === 3 &&
+    gayaGalat[0].tinggi === 44 &&
+    gayaGalat[1].tinggi === 44 &&
+    gayaGalat[2].tinggi === 112,
+  gayaGalat.map((g) => g.tinggi).join("/"),
+);
+cek(
+  "bidang yang galat digaris lebih tegas daripada keadaan diam",
+  gayaGalat.every((g) => g.invalid === "true" && g.garis !== gayaDiam.garis),
+  `${gayaDiam.garis} -> ${gayaGalat[0].garis}`,
 );
 cek("tidak ada tautan mailto saat belum valid", (await page.$('form [data-uji="tautan-email"]')) === null);
 

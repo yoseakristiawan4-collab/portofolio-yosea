@@ -19,6 +19,7 @@ for (const [tema, lebar] of [
   ["terang", 1440],
   ["gelap", 1440],
   ["terang", 390],
+  ["terang", 375],
 ]) {
   await page.setViewport({ width: lebar, height: 900, deviceScaleFactor: 1 });
   await page.goto(`http://127.0.0.1:${PORT}/`, { waitUntil: "load" });

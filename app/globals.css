@@ -267,6 +267,48 @@
   box-shadow: var(--bayangan-terangkat);
 }
 
+/* bidang isian: satu primitif untuk input dan textarea, supaya form berikutnya
+   tidak menulis ulang string kelas yang sama */
+.bidang {
+  width: 100%;
+  min-height: 44px;
+  border: 1px solid var(--line);
+  border-radius: 3px;
+  background: var(--paper);
+  padding-inline: 0.75rem;
+  color: var(--tinta);
+  font-family: inherit;
+  font-size: var(--fs-tubuh);
+  transition: border-color var(--g-masuk) var(--g-ms);
+}
+
+.bidang::placeholder {
+  color: var(--tinta-samar);
+}
+
+.bidang:hover {
+  border-color: var(--line-kuat);
+}
+
+/* galat bidang: tinta pekat, bukan merah — palet ini cuma punya navy + emas */
+.bidang[aria-invalid="true"] {
+  border-color: var(--tinta);
+}
+
+/* tinggi textarea ikut diatur di sini: CSS di luar layer selalu mengalahkan
+   utilitas Tailwind berlapis, jadi min-h-* di JSX tidak akan berlaku */
+textarea.bidang {
+  min-height: 7rem;
+  padding-block: 0.75rem;
+  resize: vertical;
+}
+
+.label-bidang {
+  font-size: var(--fs-label);
+  font-weight: 500;
+  color: var(--tinta-pudar);
+}
+
 /* indeks karya: satu baris per proyek, dipisah garis, bukan kartu bertumpuk */
 .baris-karya {
   border-top: 1px solid var(--line);
